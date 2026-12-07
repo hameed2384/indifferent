@@ -2,7 +2,7 @@ import { Component } from "react";
 
 /** Without this, any uncaught render error anywhere in the app (a null
  * field on an unexpected API response shape, etc.) unmounts the entire
- * React tree — the visitor gets a blank white page with zero explanation
+ * React tree, the visitor gets a blank white page with zero explanation
  * and no way to recover short of guessing to hit refresh. One boundary at
  * the root turns that into a real, actionable screen instead. */
 export default class ErrorBoundary extends Component {

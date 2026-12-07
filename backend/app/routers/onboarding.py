@@ -12,7 +12,7 @@ from ..topic_stances import upsert_topic_stance
 
 router = APIRouter()
 
-# Real, hand-written fallback bank — not a stub. This runs whenever the
+# Real, hand-written fallback bank, not a stub. This runs whenever the
 # GROQ_API_KEY is unset or a call fails, so it needs to be a genuinely
 # usable question set per tag, same standard as the old fixed 8-question
 # quiz it replaces.
@@ -85,7 +85,7 @@ FALLBACK_TAG_QUESTIONS: Dict[str, List[dict]] = {
     ],
 }
 
-# For a custom tag typed via "Other" — there's no hand-written bank for an
+# For a custom tag typed via "Other", there's no hand-written bank for an
 # arbitrary user-chosen string, so these {tag}-substituted templates are what
 # actually runs whenever Gemini is unconfigured (the live case in this
 # environment right now) and the tag isn't one of the fixed 11.
@@ -125,7 +125,7 @@ def _fallback_questions_for(tags: List[str], limit: int) -> List[LikertQuestion]
 
 def _normalize_tags(raw_tags: List[str]) -> List[str]:
     """Trim/cap each tag and snap it to a fixed CATEGORIES entry's canonical
-    casing if it matches one case-insensitively — otherwise it's a genuine
+    casing if it matches one case-insensitively, otherwise it's a genuine
     custom tag (typed via "Other"). Without this, someone typing "sports" as
     a custom tag would silently fork away from the fixed "Sports" tag: two
     different TopicStance rows meaning the same thing, and two people who'd
@@ -142,7 +142,7 @@ def _normalize_tags(raw_tags: List[str]) -> List[str]:
 
 def quiz_to_tag_positions(questions: List[LikertQuestion], answers: Dict[str, int]) -> Dict[str, float]:
     """Generalizes the old quiz_to_scores' (raw-3)*5 + invert + average math
-    from two fixed axes to arbitrary tags — grouped by question.tag instead."""
+    from two fixed axes to arbitrary tags, grouped by question.tag instead."""
     by_tag: Dict[str, List[float]] = {}
     for q in questions:
         raw = answers.get(q.id)
@@ -166,7 +166,7 @@ async def generate_questions(payload: TagQuestionsRequest, user: User = Depends(
     questions = [LikertQuestion(**q) for q in ai]
 
     # Fill in any tag the AI skipped (partial failure) or the whole set if
-    # Gemini is unconfigured — never leave a chosen tag with zero questions.
+    # Gemini is unconfigured, never leave a chosen tag with zero questions.
     covered = {q.tag for q in questions}
     missing = [t for t in tags if t not in covered]
     if missing or not questions:
@@ -184,7 +184,7 @@ async def submit_onboarding(payload: OnboardingSubmit, user: User = Depends(get_
     if not tags:
         raise HTTPException(status_code=400, detail="Pick at least one tag")
     # Trust boundary: invert is echoed back by the client (no server-side
-    # session storage for the AI-generated question set — see
+    # session storage for the AI-generated question set, see
     # Onboarding.jsx). Drop anything claiming a tag we didn't ask about
     # rather than trusting it outright.
     questions = [q for q in payload.questions if q.tag in tags]
@@ -223,10 +223,10 @@ async def submit_onboarding(payload: OnboardingSubmit, user: User = Depends(get_
         update["bio"] = payload.bio[:300]
     await db.users.update_one({"user_id": user.user_id}, {"$set": update})
 
-    # One TopicStance row per tag — topic == category == the tag itself
+    # One TopicStance row per tag, topic == category == the tag itself
     # (a flat tag has no sub-axis the way Politics used to split into
     # Economic/Social). This is what the profile page already renders and
-    # what matchmaking reads from — no other persistence needed.
+    # what matchmaking reads from, no other persistence needed.
     for tag, data in final.items():
         await upsert_topic_stance(user.user_id, tag, tag, data["position"], data["summary"], data["tags"])
 

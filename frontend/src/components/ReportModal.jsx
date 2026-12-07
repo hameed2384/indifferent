@@ -12,7 +12,7 @@ const REASONS = [
   { value: "other", label: "Something else" },
 ];
 
-/** Minimum-viable report capture — writes to the backend's `reports`
+/** Minimum-viable report capture, writes to the backend's `reports`
  * collection (see backend/app/routers/reports.py). No moderation UI reads
  * this back yet; it exists so reporting is possible at all before
  * moderation tooling gets built. */

@@ -22,7 +22,7 @@ export async function startSpar(navigate, tag) {
 
 function Feedback({ feedback }) {
   if (!feedback) {
-    return <p className="text-sm text-[var(--fg-muted)]">No feedback this time — make at least one argument next round and you'll get a full report.</p>;
+    return <p className="text-sm text-[var(--fg-muted)]">No feedback this time, make at least one argument next round and you'll get a full report.</p>;
   }
   const scores = feedback.scores;
   const avg = scores ? Math.round((Object.values(scores).reduce((a, b) => a + b, 0) / 4) * 10) / 10 : null;
@@ -117,7 +117,7 @@ export default function Spar() {
     } catch (e) {
       setMessages((m) => m.filter((x) => !x.pending));
       setText(body);
-      toast.error(e.response?.data?.detail || "Couldn't send — try again");
+      toast.error(e.response?.data?.detail || "Couldn't send, try again");
     } finally {
       setThinking(false);
     }
@@ -146,7 +146,7 @@ export default function Spar() {
         await navigator.share({ title: "My debate score on indifferent", text, url }).catch(() => {});
       } else {
         await navigator.clipboard.writeText(`${text} ${url}`);
-        toast.success("Link copied — paste it anywhere");
+        toast.success("Link copied, paste it anywhere");
       }
     } catch (e) {
       toast.error(e.response?.data?.detail || "Couldn't create a share link");
@@ -254,7 +254,7 @@ export default function Spar() {
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                  placeholder={turnsLeft ? "Make your case…" : "No turns left — end the debate for your report"}
+                  placeholder={turnsLeft ? "Make your case…" : "No turns left, end the debate for your report"}
                   disabled={!turnsLeft}
                   maxLength={800}
                   rows={2}
@@ -281,7 +281,7 @@ function avgScore(feedback) {
   return s ? Math.round((Object.values(s).reduce((a, b) => a + b, 0) / 4) * 10) / 10 : null;
 }
 
-/** /spar — past sparring rounds with their scores, newest first, plus a
+/** /spar, past sparring rounds with their scores, newest first, plus a
  * start button. The running average is the user's progress signal. */
 export function SparHistory() {
   const navigate = useNavigate();
@@ -331,7 +331,7 @@ export function SparHistory() {
             <div className="card p-4"><div className="eyebrow">Avg score</div><div className="font-heading text-2xl font-semibold mt-1">{mean(scored)}</div></div>
             <div className="card p-4">
               <div className="eyebrow">Trend</div>
-              <div className="font-heading text-2xl font-semibold mt-1">{trend === null ? "—" : `${trend > 0 ? "+" : ""}${trend}`}</div>
+              <div className="font-heading text-2xl font-semibold mt-1">{trend === null ? "-" : `${trend > 0 ? "+" : ""}${trend}`}</div>
             </div>
           </div>
         )}
@@ -349,7 +349,7 @@ export function SparHistory() {
                 </div>
                 <div className="text-sm font-medium mt-1 truncate">{d.topic}</div>
               </div>
-              <div className="font-heading text-xl font-semibold shrink-0">{avgScore(d.feedback) ?? "—"}</div>
+              <div className="font-heading text-xl font-semibold shrink-0">{avgScore(d.feedback) ?? "-"}</div>
             </button>
           ))}
         </div>
@@ -358,7 +358,7 @@ export function SparHistory() {
   );
 }
 
-/** /s/:shareId — public result card for a shared sparring round. Shows the
+/** /s/:shareId, public result card for a shared sparring round. Shows the
  * score, summary and best line (never the transcript) and invites the
  * visitor to try it themselves. */
 export function SparShare() {
@@ -428,7 +428,7 @@ export function SparShare() {
   );
 }
 
-/** /try — no sign-up needed: pick a motion and a side, then debate the AI. */
+/** /try, no sign-up needed: pick a motion and a side, then debate the AI. */
 export function TryPage() {
   const navigate = useNavigate();
   const { user } = useAuth();

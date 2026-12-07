@@ -43,7 +43,7 @@ async def get_current_user_optional(
     session_token: Optional[str] = Cookie(None),
 ) -> Optional[User]:
     """Same resolution as get_current_user, but returns None instead of
-    401'ing — for endpoints anonymous callers may legitimately hit (spectator
+    401'ing, for endpoints anonymous callers may legitimately hit (spectator
     comments, watch-page polling) where being logged in just adds attribution."""
     try:
         return await get_current_user(request, authorization, session_token)
@@ -55,7 +55,7 @@ async def require_xhr(x_requested_with: Optional[str] = Header(None)):
     """CSRF mitigation for cookie-authenticated, body-less mutating endpoints
     (a plain cross-site <form method=POST> can't set a custom header). The
     session cookie is SameSite=None in production (required for the
-    cross-origin frontend/backend split — see config.COOKIE_SECURE), so it's
+    cross-origin frontend/backend split, see config.COOKIE_SECURE), so it's
     sent on any third-party site's request; a simple request with no custom
     headers and no non-form Content-Type needs no CORS preflight at all, so
     CORS's origin allowlist never even gets consulted. Requiring this header
@@ -69,7 +69,7 @@ async def require_xhr(x_requested_with: Optional[str] = Header(None)):
 
 
 async def require_admin(user: User = Depends(get_current_user)) -> User:
-    """No real role system exists yet — see config.ADMIN_EMAILS. Good enough
+    """No real role system exists yet, see config.ADMIN_EMAILS. Good enough
     for the one moderator-only surface (verification review) that exists
     today; revisit if/when more admin endpoints show up."""
     if user.email.lower() not in ADMIN_EMAILS:

@@ -48,7 +48,7 @@ export default function InviteFriendsModal({ roomId, onClose }) {
 
         <div className="mt-6 max-h-72 overflow-y-auto space-y-1.5">
           {friends === null && <div className="text-sm text-[var(--fg-subtle)]">Loading friends…</div>}
-          {friends?.length === 0 && <div className="text-sm text-[var(--fg-subtle)]">No friends yet — add some from a profile page first.</div>}
+          {friends?.length === 0 && <div className="text-sm text-[var(--fg-subtle)]">No friends yet, add some from a profile page first.</div>}
           {friends?.map((f) => (
             <label
               key={f.user_id}

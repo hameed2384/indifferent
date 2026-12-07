@@ -1,4 +1,4 @@
-"""Claim Trees — async video "claims" that reply to each other, forming a
+"""Claim Trees, async video "claims" that reply to each other, forming a
 branching tree instead of a flat comment section. A reply forks off its
 parent because a rebuttal-to-a-rebuttal is a genuinely different
 sub-argument; the tree shape is meant to mirror the debate's own structure.
@@ -9,7 +9,7 @@ tombstones it instead so the tree stays intact for its children. Unlisted is
 deliberately just one flag, not a full private/unlisted/public tier system
 like a debate's archive_visibility: a clip can have other people's replies
 depending on it being reachable, so "unlisted" only pulls it out of
-discovery/browsing surfaces — the main feed/search (list_root_claims here)
+discovery/browsing surfaces, the main feed/search (list_root_claims here)
 and, for non-owner visitors, the uploader's profile (routers/profiles.py's
 list_user_clips). It stays fully visible via a direct link and its place in
 the reply tree ("already have the link" / "already part of the thread" are
@@ -19,11 +19,11 @@ hide a clip out from under a reply that points at it. Category lives only
 on the root claim; every reply inherits it so a whole tree always
 sorts/filters as one topic.
 
-Video storage uses Vercel Blob (storage.py) — public, persistent object
+Video storage uses Vercel Blob (storage.py), public, persistent object
 storage, not the app's own serverless filesystem (which doesn't survive a
 cold start). Clips are capped at 4MB, which is what keeps them uploadable
 through a single Vercel serverless request at all (the platform's request
-body limit is the real constraint here, not an arbitrary product choice) —
+body limit is the real constraint here, not an arbitrary product choice),
 in practice that's roughly a 15-20 second clip at a modest bitrate, which
 the recording UI enforces client-side.
 """
@@ -88,7 +88,7 @@ async def upload_clip(
         raise HTTPException(status_code=400, detail="Say what your claim or rebuttal is")
 
     # Cross-links a new root claim back to the debate that inspired it (see
-    # WatchRoom's "Turn this into a claim" button) — the two most distinctive
+    # WatchRoom's "Turn this into a claim" button), the two most distinctive
     # features here were otherwise two structurally unrelated systems that
     # never referenced each other. Only meaningful on a new root claim, not
     # a reply (a reply already has its own lineage via parent_clip_id).
@@ -120,7 +120,7 @@ async def upload_clip(
     if not data:
         raise HTTPException(status_code=400, detail="Empty video")
     if len(data) > MAX_CLIP_BYTES:
-        raise HTTPException(status_code=400, detail="Clip is too large — keep it under 4MB (about 15-20 seconds)")
+        raise HTTPException(status_code=400, detail="Clip is too large, keep it under 4MB (about 15-20 seconds)")
 
     clip_id = f"clip_{uuid.uuid4().hex[:12]}"
     if root_clip_id is None:
@@ -164,7 +164,7 @@ async def update_clip(
     user: User = Depends(get_current_user),
     _xhr: None = Depends(require_xhr),
 ):
-    """Both fields are optional and independent — the Edit-caption modal
+    """Both fields are optional and independent, the Edit-caption modal
     sends only `caption`, the visibility toggle sends only `unlisted`."""
     doc = await db.clips.find_one({"clip_id": clip_id}, {"_id": 0})
     if not doc:
@@ -193,9 +193,9 @@ async def delete_clip(
     _xhr: None = Depends(require_xhr),
 ):
     """Hard-delete a leaf (reply_count == 0): nothing points at it as a
-    parent, so it's safe to remove outright — doc, blob, and reactions all
+    parent, so it's safe to remove outright, doc, blob, and reactions all
     go, and the parent's reply_count is decremented. Soft-delete (tombstone)
-    anything with replies — hard-deleting it would orphan every child still
+    anything with replies, hard-deleting it would orphan every child still
     pointing at this clip_id as parent_clip_id/root_clip_id."""
     doc = await db.clips.find_one({"clip_id": clip_id}, {"_id": 0})
     if not doc:
@@ -226,10 +226,10 @@ async def delete_clip(
 
 @router.get("/clips/roots")
 async def list_root_claims(category: Optional[str] = None, q: Optional[str] = None):
-    """Registered before /clips/{clip_id} on purpose — both are single-segment
+    """Registered before /clips/{clip_id} on purpose, both are single-segment
     paths, and FastAPI matches static routes in registration order, so this
     would otherwise never be reached (every request would match {clip_id}
-    with "roots" as the id). Unlisted roots are excluded here — this is the
+    with "roots" as the id). Unlisted roots are excluded here, this is the
     one surface "unlisted" actually hides a clip from; $ne (not $eq False)
     so it still matches the vast majority of docs that never set the field
     at all, not just ones explicitly set to False."""
@@ -239,7 +239,7 @@ async def list_root_claims(category: Optional[str] = None, q: Optional[str] = No
     if q:
         query["caption"] = {"$regex": re.escape(q.strip()[:200]), "$options": "i"}
     docs = await db.clips.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
-    # Batched instead of one find_one() per claim — this feeds the Claims
+    # Batched instead of one find_one() per claim, this feeds the Claims
     # feed page every visitor loads, so up to 100 sequential round-trips
     # per page load was a real, hot N+1, not a minor one.
     uploader_ids = list({d["uploader_id"] for d in docs})
@@ -281,7 +281,7 @@ async def list_replies(clip_id: str):
 async def get_clip_tree(clip_id: str):
     """The branching rebuttal structure is real server-side (arbitrary depth
     via parent_clip_id/root_clip_id), but until now the only way to see it
-    was walking node-by-node through /replies, one level at a time — there
+    was walking node-by-node through /replies, one level at a time, there
     was no single call that returned the whole shape. Returns every clip
     sharing this one's root as a flat list (id + parent_clip_id is enough
     for a client to reconstruct the tree); deliberately thin per-node
@@ -311,7 +311,7 @@ async def get_clip_tree(clip_id: str):
 @router.get("/clips/{clip_id}/video")
 async def get_clip_video(clip_id: str):
     """Redirects straight to the blob's own public CDN URL rather than
-    proxying bytes through this function — the browser hits Vercel's CDN
+    proxying bytes through this function, the browser hits Vercel's CDN
     directly, same as the docs recommend for public storage, and it keeps
     this a stable, stringable <video src> for every caller regardless of
     where the bytes actually live."""
@@ -320,7 +320,7 @@ async def get_clip_video(clip_id: str):
         raise HTTPException(status_code=404, detail="Clip not found")
     video_url = doc.get("video_url")
     if not video_url:
-        # Uploaded before the switch to Vercel Blob — those bytes lived on
+        # Uploaded before the switch to Vercel Blob, those bytes lived on
         # the app's own serverless filesystem, which doesn't survive a cold
         # start, and are gone for good.
         raise HTTPException(status_code=404, detail="This clip's video is no longer available")

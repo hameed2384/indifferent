@@ -1,6 +1,6 @@
-"""Friends — a mutual relationship created when a request is accepted (client
+"""Friends, a mutual relationship created when a request is accepted (client
 brief #4, #11). Deliberately its own collection/endpoints, separate from
-follows (one-directional) and subscriptions (paid) — the brief is explicit
+follows (one-directional) and subscriptions (paid), the brief is explicit
 these three stay separate systems, not a unified "relationship" table.
 """
 from datetime import datetime, timezone
@@ -41,7 +41,7 @@ async def send_friend_request(
         raise HTTPException(status_code=400, detail=f"Already {existing['status']}")
     now = datetime.now(timezone.utc).isoformat()
     # Store the pair in a canonical (sorted) order so the (user_a, user_b)
-    # unique index actually enforces "one row per pair" — who requested is
+    # unique index actually enforces "one row per pair", who requested is
     # tracked separately via requested_by, never inferred from a/b order, so
     # this doesn't change any read site's meaning. Without this, A requesting
     # B and B requesting A in the same race window (both find_one checks
@@ -116,6 +116,6 @@ async def list_friends(user: User = Depends(get_current_user)):
 
 @router.post("/users/me/friend-privacy")
 async def set_friend_privacy(allow: bool, user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
-    """Client brief #5 — disable friend requests entirely."""
+    """Client brief #5, disable friend requests entirely."""
     await db.users.update_one({"user_id": user.user_id}, {"$set": {"allow_friend_requests": allow}})
     return {"allow_friend_requests": allow}

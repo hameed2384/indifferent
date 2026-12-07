@@ -1,4 +1,4 @@
-"""AI sparring — text debates against an AI that argues the opposite of the
+"""AI sparring, text debates against an AI that argues the opposite of the
 user's own stance on one of their interest tags.
 
 Why this exists: matchmaking needs two humans with opposing views online at
@@ -9,8 +9,8 @@ feedback report (scores, strengths, what to improve, fallacies) that makes
 the practice worth something on its own.
 
 Deliberately separate from rooms (own collections: ai_debates,
-ai_debate_messages) so none of the human-debate machinery — public feed,
-recordings, voting, kick votes, LiveKit — can ever pick these up. No ID
+ai_debate_messages) so none of the human-debate machinery, public feed,
+recordings, voting, kick votes, LiveKit, can ever pick these up. No ID
 verification needed: nobody else is involved.
 
 Every LLM call degrades to canned text when Groq is unavailable, so the
@@ -45,7 +45,7 @@ REUSE_UNTOUCHED_HOURS = 6
 
 FALLBACK_REPLIES = [
     "That's a claim, not yet an argument. What's the strongest evidence that it's actually true?",
-    "Suppose you're right about that — why should it outweigh the costs on the other side?",
+    "Suppose you're right about that, why should it outweigh the costs on the other side?",
     "I'd push back: the people who disagree with you aren't ignoring that point, they weigh it differently. Why is your weighting the right one?",
     "Give me a concrete example. Abstractions are easy to agree with and hard to test.",
     "What would change your mind here? If nothing could, that's worth noticing.",
@@ -69,7 +69,7 @@ def _side_label(position: float) -> str:
     return f"{strength}{'for' if position > 0 else 'against'}"
 
 
-# onboarding.py's placeholder when the AI couldn't summarize a stance — not
+# onboarding.py's placeholder when the AI couldn't summarize a stance, not
 # something to show back to the user as "their view".
 _PLACEHOLDER_SUMMARY = "Stance derived from quiz answers."
 
@@ -117,7 +117,7 @@ def _public(debate: dict, messages: Optional[list] = None) -> dict:
     out["guest"] = _is_guest(debate)
     out["user_side"] = _side_label(debate["user_position"])
     out["ai_side"] = _side_label(debate["ai_position"])
-    # The user's own onboarding stance in words — a clearer way to show the
+    # The user's own onboarding stance in words, a clearer way to show the
     # two sides than "for/against" when the generated topic is a question.
     out["user_view"] = _real_summary(debate.get("user_summary"))
     if messages is not None:
@@ -343,7 +343,7 @@ async def send_spar_message(
     if debate["status"] != "active":
         raise HTTPException(status_code=400, detail="This debate has ended")
     if debate.get("user_turns", 0) >= _turn_cap(debate):
-        raise HTTPException(status_code=400, detail="Turn limit reached — end the debate to get your feedback")
+        raise HTTPException(status_code=400, detail="Turn limit reached, end the debate to get your feedback")
     text = payload.text.strip()[:MAX_MESSAGE]
     if not text:
         raise HTTPException(status_code=400, detail="Empty message")
@@ -391,7 +391,7 @@ def _normalize_feedback(data: Optional[dict]) -> dict:
     if not data:
         return {
             "scores": None,
-            "summary": "Feedback isn't available right now — but every round you argue sharpens the next one.",
+            "summary": "Feedback isn't available right now, but every round you argue sharpens the next one.",
             "strengths": [], "improvements": [], "fallacies": [], "best_line": "",
             "fallback": True,
         }
@@ -432,7 +432,7 @@ async def end_spar(debate_id: str, owner: str = Depends(_owner_key), _xhr: None 
 
 # --- Sharing a result (growth loop) -----------------------------------------
 # A finished round can be shared as a public result card: topic, scores,
-# summary and the user's best line — never the transcript, which stays
+# summary and the user's best line, never the transcript, which stays
 # private. Opt-in per round, by the owner only.
 
 def _avg(scores: Optional[dict]) -> Optional[float]:

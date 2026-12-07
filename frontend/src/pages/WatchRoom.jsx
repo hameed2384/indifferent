@@ -22,7 +22,7 @@ import { DEBATER_SUB_PRICE } from "@/lib/pricing";
 import { setVisibleInterval } from "@/lib/poll";
 import { PAYMENTS_ENABLED } from "@/lib/features";
 
-// object-fit: cover for drawing a loaded <img> into a canvas rect — crops
+// object-fit: cover for drawing a loaded <img> into a canvas rect, crops
 // to fill rather than distorting the aspect ratio.
 function drawImageCover(ctx, img, x, y, w, h) {
   const scale = Math.max(w / img.width, h / img.height);
@@ -31,7 +31,7 @@ function drawImageCover(ctx, img, x, y, w, h) {
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
 }
 
-// Canvas has no built-in text wrapping — greedy word-wrap, returns the y
+// Canvas has no built-in text wrapping, greedy word-wrap, returns the y
 // position after the last line so a caller can place what comes next.
 function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
   const words = text.split(" ");
@@ -63,7 +63,7 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
 }
 
 /** Builds a 1200x630 shareable "debate card" PNG from data already on the
- * page — no backend round-trip, unlike the live-video thumbnail capture
+ * page, no backend round-trip, unlike the live-video thumbnail capture
  * (ChatRoom.jsx), since an ended debate's title/names/stats are all
  * already loaded here. Falls back to a plain gradient if the room has no
  * thumbnail yet, or if drawing the thumbnail image fails for any reason
@@ -90,7 +90,7 @@ function buildShareCardBlob(debate) {
 
     ctx.fillStyle = "rgba(255,255,255,0.85)";
     ctx.font = "600 20px system-ui, sans-serif";
-    ctx.fillText("INDIFFERENT — LIVE VIDEO DEBATE", 60, 64);
+    ctx.fillText("INDIFFERENT, LIVE VIDEO DEBATE", 60, 64);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "700 46px Georgia, 'Times New Roman', serif";
@@ -181,12 +181,12 @@ function ViewerOverlay({ side, navigate }) {
   );
 }
 
-/** Fills the "Open seat" video tile itself — the empty seat IS the call to
+/** Fills the "Open seat" video tile itself, the empty seat IS the call to
  * action, so putting it there beats a text hint further down the page.
  * Two-step gate, same rule the backend already enforces
  * (rooms.py:request_to_join): subscribe to the broadcaster first, THEN pick
  * a side. "Oppose" fills the open seat (B); "Support" tags in alongside
- * the broadcaster (A) — reuses the exact same join-request/approval
+ * the broadcaster (A), reuses the exact same join-request/approval
  * machinery as JoinRequestPanel below, just entered from inside the tile. */
 function JoinStreamCard({ roomId, debate, navigate }) {
   const { user } = useAuth();
@@ -217,8 +217,8 @@ function JoinStreamCard({ roomId, debate, navigate }) {
       try {
         const { data } = await api.get(`/rooms/${roomId}/join-status`);
         setReqStatus(data.status);
-        if (data.status === "approved") { toast.success("You're in — joining the debate…"); navigate(`/room/${roomId}`); }
-      } catch { /* transient — next tick retries */ }
+        if (data.status === "approved") { toast.success("You're in, joining the debate…"); navigate(`/room/${roomId}`); }
+      } catch { /* transient, next tick retries */ }
     }, 4000);
     return () => clearInterval(iv);
   }, [reqStatus, roomId, navigate]);
@@ -239,7 +239,7 @@ function JoinStreamCard({ roomId, debate, navigate }) {
     try {
       await api.post(`/rooms/${roomId}/join-requests`, { side });
       setReqStatus("pending");
-      toast.success("Request sent — waiting for approval.");
+      toast.success("Request sent, waiting for approval.");
     } catch (e) {
       toast.error(e.response?.data?.detail || "Couldn't send request");
     } finally {
@@ -339,10 +339,10 @@ function JoinRequestPanel({ roomId, debate, navigate }) {
         const { data } = await api.get(`/rooms/${roomId}/join-status`);
         setStatus(data.status);
         if (data.status === "approved") {
-          toast.success("You're in — joining the debate…");
+          toast.success("You're in, joining the debate…");
           navigate(`/room/${roomId}`);
         }
-      } catch { /* transient — next tick retries */ }
+      } catch { /* transient, next tick retries */ }
     }, 4000);
     return () => clearInterval(iv);
   }, [status, roomId, navigate]);
@@ -355,7 +355,7 @@ function JoinRequestPanel({ roomId, debate, navigate }) {
     try {
       await api.post(`/rooms/${roomId}/join-requests`, { side });
       setStatus("pending");
-      toast.success("Request sent — waiting for both debaters to approve.");
+      toast.success("Request sent, waiting for both debaters to approve.");
     } catch (e) {
       toast.error(e.response?.data?.detail || "Couldn't send request");
     } finally {
@@ -366,7 +366,7 @@ function JoinRequestPanel({ roomId, debate, navigate }) {
   if (status === "pending") {
     return (
       <div className="mt-6 card p-4 flex items-center justify-between gap-3">
-        <span className="text-sm text-[var(--fg-muted)]">Request to join sent — waiting for approval…</span>
+        <span className="text-sm text-[var(--fg-muted)]">Request to join sent, waiting for approval…</span>
         <span className="chip">Pending</span>
       </div>
     );
@@ -375,7 +375,7 @@ function JoinRequestPanel({ roomId, debate, navigate }) {
   return (
     <div className="mt-6 card p-4">
       <div className="eyebrow mb-2">Jump in</div>
-      <p className="text-sm text-[var(--fg-muted)] mb-3">{PAYMENTS_ENABLED ? "Subscribe to a debater here to request joining as a third voice — both debaters have to agree." : "Request to join as a third voice — both debaters have to agree. ID verification required."}</p>
+      <p className="text-sm text-[var(--fg-muted)] mb-3">{PAYMENTS_ENABLED ? "Subscribe to a debater here to request joining as a third voice, both debaters have to agree." : "Request to join as a third voice, both debaters have to agree. ID verification required."}</p>
       <div className="flex flex-wrap items-center gap-2">
         <div className="inline-flex rounded-lg border border-[var(--border-strong)] overflow-hidden">
           <button
@@ -405,7 +405,7 @@ function JoinRequestPanel({ roomId, debate, navigate }) {
 
 /** allowCollapse (mobile only): once the viewer already has a vote in,
  * collapse to a one-line summary instead of leaving the full picker +
- * reasoning box open every time they land on this tab — there's nothing
+ * reasoning box open every time they land on this tab, there's nothing
  * left to fill in, so an open form reads as unfinished business. Desktop
  * doesn't pass this prop, so its behavior is exactly what it always was. */
 function VotePanel({ votes, onVote, signedIn, sideALabel, sideBLabel, sideBOpen, allowCollapse }) {
@@ -555,9 +555,9 @@ function RelatedDebates({ category, excludeRoomId, navigate, collapsed, onToggle
 
 /** Debater chat (read-only mirror of the debate's own transcript) + viewer
  * chat (spectator comments, read/write), unified into one collapsible
- * sidebar with a tab per side — same shape as ChatRoom.jsx's chat sidebar,
+ * sidebar with a tab per side, same shape as ChatRoom.jsx's chat sidebar,
  * so a viewer and a debater get a consistent chat surface instead of two
- * differently-built ones. Desktop only — see MobileWatch for the phone
+ * differently-built ones. Desktop only, see MobileWatch for the phone
  * layout's own version of this same content. */
 function WatchChatSidebar({
   collapsed, onToggleCollapsed, chatTab, setChatTab, unreadDebater, unreadViewer,
@@ -652,7 +652,7 @@ function ViewerChatBody({ comments, commentEndRef, commentText, setCommentText, 
 }
 
 function DebaterChatBody({ chat, isLive, connected, chatEndRef, maxHeightClass }) {
-  // isLive is the debate's own status, not the poll connection — connected
+  // isLive is the debate's own status, not the poll connection, connected
   // only means "the last poll for updates succeeded," which is equally true
   // for an ended debate being replayed. Confirmed live: this previously said
   // "● Live" on a debate that had already ended, right next to "Debate
@@ -684,7 +684,7 @@ function DebaterChatBody({ chat, isLive, connected, chatEndRef, maxHeightClass }
 }
 
 /** Phone layout: the debaters' cameras stay pinned on screen and everything
- * else — chat (both kinds), voting — lives in a tab strip underneath,
+ * else, chat (both kinds), voting, lives in a tab strip underneath,
  * instead of a long column the viewer has to scroll through. Built as its
  * own layout rather than reusing the desktop column, since "video always
  * visible, no scrolling" is a different page shape, not a narrower version
@@ -700,7 +700,7 @@ function MobileWatch({
 }) {
   return (
     <div className="lg:hidden flex flex-col h-[calc(100dvh-56px)]">
-      {/* VideoStage's own tree is a flex-1/min-h-0 cascade all the way down —
+      {/* VideoStage's own tree is a flex-1/min-h-0 cascade all the way down,
           it needs a flex ancestor with a genuinely resolved height to anchor
           to, same requirement that shaped the desktop column's own
           min-h-[45vh]/[80vh]. h-[42dvh] (not vh, to match the app-shell's
@@ -709,7 +709,7 @@ function MobileWatch({
           element is itself a flex-1 item, and flex-1 only does anything
           inside a flex parent. Without `flex` here this div stayed a plain
           block box, so VideoStage's flex-1 chain had nothing to grow into
-          and still collapsed to ~0 even with the height fixed — confirmed
+          and still collapsed to ~0 even with the height fixed, confirmed
           live, the whole video area rendered as blank space. */}
       <div className="shrink-0 h-[42dvh] p-2 flex">
         {!isLive && debate.recording ? (
@@ -828,8 +828,8 @@ export default function WatchRoom() {
   const [collapsed, setCollapsed] = useState(false);
   const [relatedCollapsed, setRelatedCollapsed] = useState(false);
   const [chatSidebarOpen, setChatSidebarOpen] = useState(true);
-  const [chatTab, setChatTab] = useState("debater"); // "debater" | "viewer" — desktop sidebar
-  const [mobileTab, setMobileTab] = useState("debater"); // "debater" | "viewer" | "vote" — phone tab strip
+  const [chatTab, setChatTab] = useState("debater"); // "debater" | "viewer", desktop sidebar
+  const [mobileTab, setMobileTab] = useState("debater"); // "debater" | "viewer" | "vote", phone tab strip
   const [unreadDebater, setUnreadDebater] = useState(false);
   const [unreadViewer, setUnreadViewer] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
@@ -839,7 +839,7 @@ export default function WatchRoom() {
   const sinceRef = useRef(null);
   // Bumped by applyReaction (a like/dislike click), never by pollOnce itself.
   // pollOnce's own likes/dislikes are stale the moment a click resolves more
-  // recently, since the two race independently every ~3s — without this, a
+  // recently, since the two race independently every ~3s, without this, a
   // poll already in flight when the user clicks can land afterward and
   // briefly clobber the fresh count/highlight back to the pre-click value.
   const reactionSeqRef = useRef(0);
@@ -849,7 +849,7 @@ export default function WatchRoom() {
   const collapseTimerRef = useRef(null);
   // pollOnce runs inside a setInterval set up once per effect (deps don't
   // include the tab/visibility state below, so switching tabs doesn't
-  // restart the poll) — reading those directly would close over stale
+  // restart the poll), reading those directly would close over stale
   // values forever, same reasoning as ChatRoom.jsx's identical refs. Two
   // surfaces can show this content now (the desktop sidebar, the mobile tab
   // strip), so a "seen" check has to pass on either one.
@@ -942,7 +942,7 @@ export default function WatchRoom() {
       // sinceRef only ever advances past the debate's already-loaded history
       // (set from the initial /public/debates/{roomId} fetch above), so
       // every event pollOnce sees here is genuinely new since this viewer
-      // arrived — no "was this the initial load" check needed, unlike
+      // arrived, no "was this the initial load" check needed, unlike
       // ChatRoom.jsx's pollOnce, which conflates that fetch with polling.
       let newDebaterChat = false;
       let newViewerComment = false;
@@ -977,7 +977,7 @@ export default function WatchRoom() {
 
   // block: "nearest" is load-bearing, not cosmetic: the default ("start")
   // walks up every scrollable ancestor trying to align this element to the
-  // top of each, including the page itself — which reliably auto-scrolled
+  // top of each, including the page itself, which reliably auto-scrolled
   // the whole page ~300px on load, shoving the video tiles (and the follow
   // button on them) off-screen the moment chat/comments first populated.
   // "nearest" keeps the scroll scoped to the panel's own overflow-y-auto.
@@ -1006,21 +1006,21 @@ export default function WatchRoom() {
 
   const like = () => {
     if (!user) { toast.info("Sign in to like"); return; }
-    api.post(`/public/debates/${roomId}/like`).then(({ data }) => applyReaction(data)).catch(() => toast.error("Couldn't record that — try again"));
+    api.post(`/public/debates/${roomId}/like`).then(({ data }) => applyReaction(data)).catch(() => toast.error("Couldn't record that, try again"));
   };
 
   const dislike = () => {
     if (!user) { toast.info("Sign in to react"); return; }
-    api.post(`/public/debates/${roomId}/dislike`).then(({ data }) => applyReaction(data)).catch(() => toast.error("Couldn't record that — try again"));
+    api.post(`/public/debates/${roomId}/dislike`).then(({ data }) => applyReaction(data)).catch(() => toast.error("Couldn't record that, try again"));
   };
 
   const toggleBookmark = () => {
     if (!user) { toast.info("Sign in to save"); return; }
     const next = !isBookmarked;
-    setIsBookmarked(next); // optimistic — a plain on/off toggle has no count to reconcile like applyReaction does
+    setIsBookmarked(next); // optimistic, a plain on/off toggle has no count to reconcile like applyReaction does
     api.post(`/public/debates/${roomId}/bookmark`)
       .then(({ data }) => setIsBookmarked(data.bookmarked))
-      .catch(() => { setIsBookmarked(!next); toast.error("Couldn't save that — try again"); });
+      .catch(() => { setIsBookmarked(!next); toast.error("Couldn't save that, try again"); });
   };
 
   const castVote = async (side, reasoning) => {
@@ -1028,7 +1028,7 @@ export default function WatchRoom() {
     try {
       const { data } = await api.post(`/public/debates/${roomId}/vote`, { side, reasoning });
       setVotes({ votes_a: data.votes_a, votes_b: data.votes_b, my_vote: data.my_vote });
-      toast.success("Vote recorded — thanks for weighing in.");
+      toast.success("Vote recorded, thanks for weighing in.");
     } catch {
       toast.error("Couldn't record your vote");
     }
@@ -1037,7 +1037,7 @@ export default function WatchRoom() {
   const share = async () => {
     const url = window.location.href;
     try {
-      if (navigator.share) await navigator.share({ title: "indifferent — live debate", url });
+      if (navigator.share) await navigator.share({ title: "indifferent: live debate", url });
       else { await navigator.clipboard.writeText(url); toast.success("Link copied"); }
     } catch { /* noop */ }
   };
@@ -1051,7 +1051,7 @@ export default function WatchRoom() {
       if (!blob) { toast.error("Couldn't build the image"); return; }
       const file = new File([blob], "debate.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: "indifferent — live debate", url: window.location.href });
+        await navigator.share({ files: [file], title: "indifferent: live debate", url: window.location.href });
         return;
       }
       const url = URL.createObjectURL(blob);
@@ -1135,7 +1135,7 @@ export default function WatchRoom() {
     },
     ...extraTiles(debate.side_a_extra, "a", "Side A"),
     // A seat nobody ever filled has nothing to replay once the debate's
-    // over — "Waiting for a debater to join" on an ended debate reads as
+    // over, "Waiting for a debater to join" on an ended debate reads as
     // broken, not just empty, so the tile itself is dropped entirely
     // rather than switching to different placeholder text.
     ...(isLive || !debate.side_b.open ? [{
@@ -1201,12 +1201,12 @@ export default function WatchRoom() {
 
         <main className="min-w-0 flex-1 flex flex-col gap-6">
           {/* Video + chat sidebar share a row, each sized to its OWN content
-              — items-start, not the grid default (stretch). Previously
+, items-start, not the grid default (stretch). Previously
               whichever column was taller forced the other to match it:
               first confirmed with a tall chat sidebar towering past a
               short video column (the original bug this row split off the
               rest of the page to fix), then confirmed AGAIN in the other
-              direction — an ended debate with two small "Deleted account"
+              direction, an ended debate with two small "Deleted account"
               placeholder tiles next to a chat sidebar that's naturally
               taller (ad banner + min-height chat body + input footer)
               stretched the video column to match, leaving ~780px of blank
@@ -1275,7 +1275,7 @@ export default function WatchRoom() {
             ) : debate.topics?.length > 0 && (
               <div className="card p-5">
                 <div className="eyebrow mb-2">Suggested prompts</div>
-                <p className="text-xs text-[var(--fg-subtle)] mb-2">Generated before the debate started — not confirmed by either side.</p>
+                <p className="text-xs text-[var(--fg-subtle)] mb-2">Generated before the debate started, not confirmed by either side.</p>
                 <ol className="space-y-2">
                   {debate.topics.map((t, i) => (
                     <li key={i} className="text-sm leading-snug border-l-2 border-[var(--accent)] pl-3" data-testid={`watch-topic-${i}`}>{t}</li>

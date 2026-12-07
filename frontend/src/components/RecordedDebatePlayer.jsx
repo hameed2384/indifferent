@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
  * backend/app/routers/rooms.py's upload_recording_chunk docstring): each
  * side is its own sequence of ~15s chunks, not one seamless file, and the
  * two sides were recorded independently by two different browsers with no
- * shared clock — so this deliberately doesn't try to keep them
+ * shared clock, so this deliberately doesn't try to keep them
  * frame-synced, just plays each side's own chunks back to back. A real,
  * accepted quality tradeoff versus a paid server-composited recording. */
 function SidePlayer({ urls, label }) {
@@ -39,13 +39,13 @@ function SidePlayer({ urls, label }) {
 }
 
 export default function RecordedDebatePlayer({ recording, sideALabel, sideBLabel, sideBOpen }) {
-  // aspect-video (not h-full) on each tile deliberately — this renders in
+  // aspect-video (not h-full) on each tile deliberately, this renders in
   // both a fixed-pixel-height mobile wrapper AND a desktop Normal-mode
   // column with no resolved ancestor height at all (VideoStage's own tiles
   // use the same self-sizing trick for exactly that reason: a percentage
   // height here would collapse to zero in the desktop case).
   //
-  // A seat nobody ever filled has no recording to show and never will —
+  // A seat nobody ever filled has no recording to show and never will,
   // skip that column entirely (matches the live tile being dropped for
   // the same case, see WatchRoom.jsx) instead of a permanent "No
   // recording available" placeholder for a side that was never there.

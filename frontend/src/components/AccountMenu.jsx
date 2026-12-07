@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 
-/** Client brief #8 — clicking the avatar opens a dropdown with "Go to your
+/** Client brief #8, clicking the avatar opens a dropdown with "Go to your
  * profile" (and sign out). Hand-rolled rather than the shadcn DropdownMenu
  * primitive: that component's default styling is the dormant HSL token set,
- * not the hex CSS-vars every real page actually uses — this stays visually
+ * not the hex CSS-vars every real page actually uses, this stays visually
  * consistent with the rest of the app instead of introducing a second look. */
 export default function AccountMenu({ user, logout }) {
   const [open, setOpen] = useState(false);

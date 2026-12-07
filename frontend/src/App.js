@@ -32,7 +32,7 @@ import { api } from "@/lib/api";
 
 function RouterInner() {
   // Captured on whatever route a shared link lands on (home, a debate, a
-  // claim, a profile) — not just "/" — since a referral link is realistically
+  // claim, a profile), not just "/", since a referral link is realistically
   // going to point at a specific piece of content, not the bare homepage.
   // Read back once by AuthCallback.jsx when sign-in actually completes; only
   // ever applied server-side to a brand-new account (see auth.py).
@@ -48,7 +48,7 @@ function RouterInner() {
 
   return (
     <Routes>
-      {/* Home IS the watch feed (client feedback: no separate marketing splash —
+      {/* Home IS the watch feed (client feedback: no separate marketing splash,
           live/featured/previously-published debates, same as YouTube/Twitch's
           own home page). Both paths render the same component. */}
       <Route path="/" element={<Watch />} />
@@ -93,8 +93,8 @@ export default function App() {
       <BrowserRouter>
         <RouterInner />
       </BrowserRouter>
-      {/* Toaster's own theme prop drives its internal light/dark styling —
-          it doesn't read the .dark class on <html> — so it must be wired to
+      {/* Toaster's own theme prop drives its internal light/dark styling,
+          it doesn't read the .dark class on <html>, so it must be wired to
           the real live theme here, not left hardcoded (previous bug: toasts
           always rendered dark, even in light mode). */}
       <Toaster theme={theme} position="top-center" />

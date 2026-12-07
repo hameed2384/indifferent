@@ -27,13 +27,13 @@ FRONTEND_URL = os.environ.get("FRONTEND_URL", "")
 
 # Cookies: real prod (frontend/backend on different HTTPS domains) needs
 # Secure+SameSite=None for the session cookie to be sent cross-site at all.
-# Plain-http local dev can't set a Secure cookie, so flip this off there —
+# Plain-http local dev can't set a Secure cookie, so flip this off there,
 # SameSite=Lax still works for localhost:3000 <-> localhost:8000 since they're
 # same-site (SameSite only cares about the registrable domain, not the port).
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "true").strip().lower() == "true"
 
 # Comma-separated list of origins CORSMiddleware will allow credentialed
-# cross-origin requests from — see server.py for why an unset var must fail
+# cross-origin requests from, see server.py for why an unset var must fail
 # loud (default: localhost only) rather than silently wildcarding.
 CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",")
 # The production site's own domains are always allowed on a deployed backend,
@@ -42,7 +42,7 @@ PRODUCTION_ORIGINS = ["https://www.indifferentapp.com", "https://indifferentapp.
 if os.environ.get("VERCEL"):
     CORS_ORIGINS = list(dict.fromkeys([o.strip() for o in CORS_ORIGINS if o.strip()] + PRODUCTION_ORIGINS))
 
-# Google OAuth (direct — replaces the old Emergent-managed auth proxy).
+# Google OAuth (direct, replaces the old Emergent-managed auth proxy).
 # Create a client at https://console.cloud.google.com/apis/credentials
 # (OAuth client ID, type "Web application"), add both your frontend's
 # origin (Authorized JavaScript origins) and FRONTEND_URL + "/auth/callback"
@@ -52,10 +52,10 @@ GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
 GOOGLE_REDIRECT_URI = os.environ.get("GOOGLE_REDIRECT_URI", "")
 
-# Groq (fast, generous free tier, no credit card — replaces the earlier
+# Groq (fast, generous free tier, no credit card, replaces the earlier
 # direct Gemini integration, which kept 503ing "high demand" on a
 # newly-launched free-tier Flash model). Key from https://console.groq.com/keys.
-# Model catalogs shift on Groq — llama-3.3-70b-versatile (the well-known
+# Model catalogs shift on Groq, llama-3.3-70b-versatile (the well-known
 # default as of this integration) had already been retired by the time this
 # key was tested; confirm what's actually live for your key via
 # client.models.list() before assuming a model string still resolves.
@@ -67,8 +67,8 @@ LIVEKIT_URL = os.environ.get("LIVEKIT_URL", "")
 LIVEKIT_API_KEY = os.environ.get("LIVEKIT_API_KEY", "")
 LIVEKIT_API_SECRET = os.environ.get("LIVEKIT_API_SECRET", "")
 
-# Stripe — two separate products (see routers/payments.py): a £9/mo site-wide
-# membership (not called a "subscription" — that word is reserved for the
+# Stripe, two separate products (see routers/payments.py): a £9/mo site-wide
+# membership (not called a "subscription", that word is reserved for the
 # £2/mo per-debater one) and a £2/mo per-debater subscription. Empty by
 # default; endpoints 503 until real keys/price ids are set, same convention
 # as LiveKit above.
@@ -76,7 +76,7 @@ STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 # Business-model switch (mirrors the frontend's REACT_APP_ENABLE_PAYMENTS).
 # Off while building the first users: paid tiers have little to sell before
 # there's an audience. While off, joining a live debate doesn't require a
-# paid debater subscription (ID verification still does — see rooms.py).
+# paid debater subscription (ID verification still does, see rooms.py).
 PAYMENTS_ENABLED = os.environ.get("PAYMENTS_ENABLED", "false").strip().lower() == "true"
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 STRIPE_PRICE_ID_MEMBERSHIP = os.environ.get("STRIPE_PRICE_ID_MEMBERSHIP", "")
@@ -84,19 +84,19 @@ STRIPE_PRICE_ID_DEBATER = os.environ.get("STRIPE_PRICE_ID_DEBATER", "")
 
 # Trust & safety. Real manual-review infrastructure exists now (see
 # routers/verify.py: a pending queue + admin decide endpoint), but defaults
-# to auto-approve — the exact behavior this replaces — so a fresh deploy
+# to auto-approve, the exact behavior this replaces, so a fresh deploy
 # doesn't silently lock every new signup out of matchmaking the moment
 # nobody's watching the admin queue. Flip to "false" once ready to actually
 # review submissions by hand.
 VERIFY_AUTO_APPROVE = os.environ.get("VERIFY_AUTO_APPROVE", "true").strip().lower() == "true"
 
 # Emails allowed to hit moderator-only endpoints (the verification review
-# queue for now). No real role system exists yet — this is the lightest
+# queue for now). No real role system exists yet, this is the lightest
 # gate that doesn't require building one. Defaults to the project owner's
 # own email so it works with zero extra config.
 ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "rehman2384@gmail.com").split(",") if e.strip()}
 
-# Vercel Blob storage (see storage.py) — auto-populated by Vercel when a Blob
+# Vercel Blob storage (see storage.py), auto-populated by Vercel when a Blob
 # store is connected to the project; set manually for local dev against a
 # real store.
 BLOB_READ_WRITE_TOKEN = os.environ.get("BLOB_READ_WRITE_TOKEN", "")

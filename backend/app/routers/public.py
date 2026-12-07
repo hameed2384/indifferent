@@ -29,7 +29,7 @@ async def _spectator_count(room_id: str) -> int:
 async def _spectator_counts_batch(room_ids: list) -> dict:
     """room_id -> count, for many rooms in one aggregation instead of one
     count_documents() per room (see list_public_debates, which used to do
-    that inside a per-room loop — up to 50 sequential round-trips for a
+    that inside a per-room loop, up to 50 sequential round-trips for a
     single feed load)."""
     if not room_ids:
         return {}
@@ -52,15 +52,15 @@ async def _touch_heartbeat(room_id: str, client_id: Optional[str]):
 
 def _side(doc: Optional[dict], user_id: Optional[str], fallback_label: str) -> dict:
     """Build a side_a/side_b summary. user_id is None for a go-live room's
-    still-open seat — the client tells "waiting for an opponent" apart from
+    still-open seat, the client tells "waiting for an opponent" apart from
     a real, resolvable debater this way rather than a fake identity string.
 
-    A THIRD case, distinct from both: user_id is set but doc is missing —
+    A THIRD case, distinct from both: user_id is set but doc is missing,
     a real match happened and that account was later deleted (admin.py's
     delete_user deliberately leaves rooms alone so the other participant's
     history isn't corrupted). Confirmed live: this used to collapse into
     the same branch as a genuine open seat, mislabeling a permanently-
-    vacated ended-debate slot as "Open seat — request to join" — actively
+    vacated ended-debate slot as "Open seat, request to join", actively
     misleading (there's no one to match into; the account is just gone),
     not just a missing name."""
     if not user_id:
@@ -87,8 +87,8 @@ async def _participant_docs(room: dict) -> dict:
 async def _participant_docs_batch(rooms: list) -> dict:
     """user_id -> user doc, across every member of every given room, in one
     query instead of one find_one() per member per room (see
-    list_public_debates, which used to call _participant_docs() — itself
-    already a small per-room loop — inside its own per-room loop: up to
+    list_public_debates, which used to call _participant_docs(), itself
+    already a small per-room loop, inside its own per-room loop: up to
     ~200 sequential round-trips for a single 50-room feed page)."""
     all_ids = set()
     for r in rooms:
@@ -100,7 +100,7 @@ async def _participant_docs_batch(rooms: list) -> dict:
 
 
 def _extra_sides(room: dict, docs: dict, side: str) -> list:
-    """Party partners / approved joiners beyond the primary user_a/user_b —
+    """Party partners / approved joiners beyond the primary user_a/user_b,
     same shape as _side() so the frontend renders them identically."""
     primary = room.get(f"user_{side}")
     return [_side(docs.get(uid), uid, "Debater") for uid in side_members(room, side) if uid != primary]
@@ -108,7 +108,7 @@ def _extra_sides(room: dict, docs: dict, side: str) -> list:
 
 @router.post("/rooms/{room_id}/publish")
 async def toggle_publish(room_id: str, user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
-    """Either ORIGINAL debater flips their consent — party partners and any
+    """Either ORIGINAL debater flips their consent, party partners and any
     subscriber who joined later don't get a vote on publishing, same as they
     don't get a vote on kicking (client brief #13). Room goes public when
     both original debaters have consented."""
@@ -119,7 +119,7 @@ async def toggle_publish(room_id: str, user: User = Depends(get_current_user), _
         raise HTTPException(status_code=403, detail="Only the original two debaters control publishing")
     if not room.get("user_b"):
         # A solo go-live room is public unconditionally (that's the entire
-        # point of "Go Live") — there's no second participant to co-consent
+        # point of "Go Live"), there's no second participant to co-consent
         # with, so the mutual-consent toggle below doesn't apply here. Making
         # this a no-op (rather than letting it fall through) specifically
         # prevents it from computing a false "both consented" state and
@@ -135,12 +135,12 @@ async def toggle_publish(room_id: str, user: User = Depends(get_current_user), _
     if updates["is_public"] and not room.get("published_at"):
         updates["published_at"] = datetime.now(timezone.utc).isoformat()
     if was_public and not updates["is_public"]:
-        # Unpublished — clear published_at so a later republish doesn't sort by the
+        # Unpublished, clear published_at so a later republish doesn't sort by the
         # original publish time, and so a privately-toggled room never leaks a stale
         # timestamp to anything that reads it directly off the room doc.
         updates["published_at"] = None
     await db.rooms.update_one({"room_id": room_id}, {"$set": updates})
-    # No spectator eviction step needed here (unlike the old WS version) — a
+    # No spectator eviction step needed here (unlike the old WS version), a
     # room that's gone private simply 404s spectators' next poll.
 
     return {"publish_a": updates.get("publish_a", room.get("publish_a", False)),
@@ -151,7 +151,7 @@ async def toggle_publish(room_id: str, user: User = Depends(get_current_user), _
 @router.post("/rooms/{room_id}/topic-preference")
 async def set_topic_preference(room_id: str, payload: PublishConsent, user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
     """A DELIBERATELY separate call from toggle_publish above, even though
-    the plan was to fold topic selection "into the same moment" — the two
+    the plan was to fold topic selection "into the same moment", the two
     actions must never share one HTTP call, or expressing a topic
     preference would silently also flip the caller's publish consent as a
     side effect. Same UI moment (ChatRoom.jsx shows both together), two
@@ -187,8 +187,8 @@ async def set_topic_preference(room_id: str, payload: PublishConsent, user: User
 async def list_public_debates(category: Optional[str] = None, q: Optional[str] = None):
     """Live public rooms + ended rooms archived as public (client brief #16, #21-24).
     `category` filters to rooms tagged with that exact category; `q` searches
-    title/topics/category text — `custom_title` (a Go-Live broadcaster's own
-    words, or a matched debate's mutually-agreed topic — see
+    title/topics/category text, `custom_title` (a Go-Live broadcaster's own
+    words, or a matched debate's mutually-agreed topic, see
     lib/debateTitle.js on the frontend) takes priority as the room's real
     title where it exists, but `topics` (the AI-suggested prompts) must stay
     searchable too since most matched debates never resolve one."""
@@ -199,7 +199,7 @@ async def list_public_debates(category: Optional[str] = None, q: Optional[str] =
     if category:
         query = {"$and": [query, {"categories": category}]}
     if q:
-        # re.escape: q is user-supplied free text, not regex syntax — without
+        # re.escape: q is user-supplied free text, not regex syntax, without
         # this, a caller can hand Mongo their own regex metacharacters
         # (nested quantifiers etc.) and force pathological, expensive
         # matching server-side.
@@ -212,7 +212,7 @@ async def list_public_debates(category: Optional[str] = None, q: Optional[str] =
 
     rooms = await db.rooms.find(query, {"_id": 0}).sort("published_at", -1).to_list(50)
     # Batched instead of per-room lookups (see _participant_docs_batch /
-    # _spectator_counts_batch docstrings) — this endpoint feeds the main
+    # _spectator_counts_batch docstrings), this endpoint feeds the main
     # feed page every visitor loads, so an N+1 here was the hottest one
     # in the app, not a minor one.
     docs = await _participant_docs_batch(rooms)
@@ -232,7 +232,7 @@ async def list_public_debates(category: Optional[str] = None, q: Optional[str] =
             "published_at": r.get("published_at"),
             "archive_visibility": r.get("archive_visibility"),
             "side_a": _side(docs.get(r["user_a"]), r["user_a"], "Debater A"),
-            "side_b": _side(docs.get(r.get("user_b")), r.get("user_b"), "Open seat — request to join"),
+            "side_b": _side(docs.get(r.get("user_b")), r.get("user_b"), "Open seat, request to join"),
             "side_a_extra": _extra_sides(r, docs, "a"),
             "side_b_extra": _extra_sides(r, docs, "b"),
         })
@@ -270,7 +270,7 @@ async def get_public_debate(room_id: str, viewer: Optional[User] = Depends(get_c
     comments = await db.spectator_comments.find({"room_id": room_id}, {"_id": 0}).sort("created_at", -1).to_list(50)
     tally = await _vote_tally(room_id)
 
-    # Free-tier recording playback (see rooms.py upload_recording_chunk) —
+    # Free-tier recording playback (see rooms.py upload_recording_chunk),
     # only meaningful once the debate has actually ended; a live room's
     # video comes from LiveKit directly, not these chunks.
     recording = None
@@ -303,7 +303,7 @@ async def get_public_debate(room_id: str, viewer: Optional[User] = Depends(get_c
         "published_at": r.get("published_at"),
         "archive_visibility": r.get("archive_visibility"),
         "side_a": _side(docs.get(r["user_a"]), r["user_a"], "Debater A"),
-        "side_b": _side(docs.get(r.get("user_b")), r.get("user_b"), "Open seat — request to join"),
+        "side_b": _side(docs.get(r.get("user_b")), r.get("user_b"), "Open seat, request to join"),
         "side_a_extra": _extra_sides(r, docs, "a"),
         "side_b_extra": _extra_sides(r, docs, "b"),
         "side_full": {s: len(side_members(r, s)) >= MAX_PER_SIDE for s in ("a", "b")},
@@ -319,13 +319,13 @@ async def poll_public_updates(room_id: str, since: Optional[str] = None, client_
     the response's server_time as the next `since`). Replaces the old WS
     'debate-chat' mirror / 'comment' / 'like' / 'spectator-count' pushes.
     Also doubles as this spectator's presence heartbeat when client_id is
-    given — no separate endpoint needed for that.
+    given, no separate endpoint needed for that.
 
     Visibility check must match get_public_debate()'s exactly (is_public OR
-    archived public/unlisted) — this used to only match is_public, which
+    archived public/unlisted), this used to only match is_public, which
     404'd every single poll for an ended/archived debate a few seconds after
     the initial (correctly permissive) fetch had already loaded it, and the
-    frontend treats a 404 here as "the debate ended, go back" — silently
+    frontend treats a 404 here as "the debate ended, go back", silently
     kicking anyone watching a recording back to the feed within ~3 seconds
     of opening it."""
     r = await db.rooms.find_one({"room_id": room_id, "$or": [
@@ -400,7 +400,7 @@ async def post_comment(
 
 
 async def _react_to_debate(room_id: str, user: User, kind: str) -> dict:
-    """Shared body for like_debate/dislike_debate — `kind` is "like" or
+    """Shared body for like_debate/dislike_debate, `kind` is "like" or
     "dislike". Reactions are mutually exclusive per viewer (toggle_reaction),
     so the room's two counters move together: a switch increments one and
     decrements the other in the same request."""
@@ -443,7 +443,7 @@ async def dislike_debate(room_id: str, user: User = Depends(get_current_user), _
 @router.post("/public/debates/{room_id}/bookmark")
 async def toggle_bookmark(room_id: str, user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
     """Plain on/off save, not a like/dislike-style reaction (see
-    app/reactions.py) — there's no opposite kind to switch to, just
+    app/reactions.py), there's no opposite kind to switch to, just
     bookmarked or not. Race-safe the same way toggle_reaction is: the
     unique (user_id, room_id) index means only one of two racing inserts
     can ever land, and a delete on a doc that's already gone is a no-op."""
@@ -457,19 +457,19 @@ async def toggle_bookmark(room_id: str, user: User = Depends(get_current_user), 
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
     except DuplicateKeyError:
-        pass  # a concurrent identical request already saved it — same end state
+        pass  # a concurrent identical request already saved it, same end state
     return {"bookmarked": True}
 
 
 @router.get("/users/me/bookmarks")
 async def list_bookmarked_debates(user: User = Depends(get_current_user)):
-    """Saved-for-later debates (Watch.jsx's "Saved" filter) — same card
+    """Saved-for-later debates (Watch.jsx's "Saved" filter), same card
     shape as list_public_debates below, but scoped to this viewer's own
     bookmarks and ordered by when they saved it rather than published_at.
     Deliberately doesn't re-check current visibility: a debate you saved
     while it was public stays in your list even if the debater later
     un-publishes it, same as a YouTube "Watch later" entry surviving a
-    video going unlisted — the entry is yours, not a live query result."""
+    video going unlisted, the entry is yours, not a live query result."""
     marks = await db.debate_bookmarks.find({"user_id": user.user_id}, {"_id": 0, "room_id": 1}).sort("created_at", -1).to_list(200)
     room_ids = [m["room_id"] for m in marks]
     if not room_ids:
@@ -494,7 +494,7 @@ async def list_bookmarked_debates(user: User = Depends(get_current_user)):
             "published_at": r.get("published_at"),
             "archive_visibility": r.get("archive_visibility"),
             "side_a": _side(docs.get(r["user_a"]), r["user_a"], "Debater A"),
-            "side_b": _side(docs.get(r.get("user_b")), r.get("user_b"), "Open seat — request to join"),
+            "side_b": _side(docs.get(r.get("user_b")), r.get("user_b"), "Open seat, request to join"),
             "side_a_extra": _extra_sides(r, docs, "a"),
             "side_b_extra": _extra_sides(r, docs, "b"),
         })
@@ -514,7 +514,7 @@ async def _vote_tally(room_id: str) -> dict:
 
 @router.post("/public/debates/{room_id}/vote")
 async def vote_on_debate(room_id: str, payload: VoteIn, user: User = Depends(get_current_user)):
-    """Agree/disagree with reasoning (client brief #17/#18) — requires auth
+    """Agree/disagree with reasoning (client brief #17/#18), requires auth
     since, unlike a like or a comment, this refines the voter's OWN
     topic_stances position and can be changed later, not just tallied."""
     if payload.side not in ("a", "b"):
@@ -524,7 +524,7 @@ async def vote_on_debate(room_id: str, payload: VoteIn, user: User = Depends(get
         raise HTTPException(status_code=404, detail="Debate not public or not found")
     if not side_members(r, payload.side):
         # A solo go-live room can have a genuinely empty side (the open
-        # seat) — agreeing with nobody produces a meaningless vote and
+        # seat), agreeing with nobody produces a meaningless vote and
         # would still feed a fabricated signal into the voter's own
         # topic-stance profile below.
         raise HTTPException(status_code=400, detail="That side doesn't have a debater yet")
@@ -547,7 +547,7 @@ async def vote_on_debate(room_id: str, payload: VoteIn, user: User = Depends(get
         summary = str(ai.get("summary", ""))[:200]
         tags = [str(t)[:30] for t in (ai.get("tags") or [])][:4]
     else:
-        # No reasoning text, or Gemini unavailable — still a real signal, just
+        # No reasoning text, or Gemini unavailable, still a real signal, just
         # a flatter one: picking a side without elaborating nudges moderately
         # rather than not updating the profile at all.
         position = -6.0 if payload.side == "a" else 6.0

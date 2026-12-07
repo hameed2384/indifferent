@@ -41,7 +41,7 @@ function StatBlock({ icon: Icon, value, label }) {
 
 // Position (-10..10) is an AI-derived score that was never really precise
 // to one decimal place, and its sign has no universal meaning across
-// topics (there's no fixed "positive" pole for "Birthdays" or "Anime") —
+// topics (there's no fixed "positive" pole for "Birthdays" or "Anime"),
 // so instead of showing it raw, it's bucketed into 5 even strength bands
 // and paired with a plain word. Direction is left to the AI-written
 // summary sentence, which already states it in plain language.
@@ -65,7 +65,7 @@ function TopicSpectrum({ t }) {
   const bucket = strengthBucket(t.position);
   const hasShift = typeof t.shift === "number" && Math.abs(t.shift) >= 0.1;
   // shift is (current - first), so the first recorded position is
-  // recoverable without a separate API field — bucketed the same way as
+  // recoverable without a separate API field, bucketed the same way as
   // the current value so "did this visibly change" compares apples to
   // apples instead of re-exposing a raw delta number.
   const firstBucket = hasShift ? strengthBucket(t.position - t.shift) : bucket;
@@ -382,7 +382,7 @@ export default function Profile() {
           data-testid="btn-profile-live-now"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-          {profile.display_name} is live now — watch the debate →
+          {profile.display_name} is live now, watch the debate →
         </button>
       )}
 
@@ -543,7 +543,7 @@ export default function Profile() {
               <EmptyState title="No topics scored yet" subtitle="Positions are built from debates and viewer feedback over time." />
             ) : (
               <div className="card p-6">
-                <p className="text-xs text-[var(--fg-subtle)] mb-2">Where {profile.is_self ? "you" : "they"} stand, per topic — built from debates and viewer feedback.</p>
+                <p className="text-xs text-[var(--fg-subtle)] mb-2">Where {profile.is_self ? "you" : "they"} stand, per topic, built from debates and viewer feedback.</p>
                 <div className="divide-y divide-[var(--border)]">
                   {topics.map((t) => <TopicSpectrum key={t.topic} t={t} />)}
                 </div>

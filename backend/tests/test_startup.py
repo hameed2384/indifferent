@@ -1,4 +1,4 @@
-"""DB_SETUP_ON_STARTUP decides whether server startup creates indexes — off on
+"""DB_SETUP_ON_STARTUP decides whether server startup creates indexes, off on
 Vercel (every cold start pays for it), on locally."""
 import importlib
 

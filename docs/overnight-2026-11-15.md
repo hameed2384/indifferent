@@ -1,4 +1,4 @@
-# Overnight changes — 15 November 2026
+# Overnight changes, 15 November 2026
 
 Everything below is live on indifferent.hameed.pro (pushed to `main`, each deploy and CI run checked). Each change was its own commit, so any one of them can be reverted on its own with `git revert <commit>`.
 
@@ -38,7 +38,7 @@ Everything below is live on indifferent.hameed.pro (pushed to `main`, each deplo
 
 - After a scored round, **"Share my result"** creates a public link like `/s/abc123`. It uses the phone's share sheet, or copies the link on desktop.
 - The **public card** shows the score, the breakdown, the summary and the person's best line, never the transcript, plus a **"Try it free"** button.
-- **Link previews** on WhatsApp, X and Discord read something like "Ayo scored 7.8/10 — indifferent".
+- **Link previews** on WhatsApp, X and Discord read something like "Ayo scored 7.8/10, indifferent".
 
 **Commit:** `66a7a4b`
 

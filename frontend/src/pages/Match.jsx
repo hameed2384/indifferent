@@ -56,7 +56,7 @@ export default function Match() {
       const message = e.response?.data?.detail || "Failed to enter queue";
       toast.error(message);
       // Previously left the user staring at the animated "Finding your
-      // opposite" screen forever on any failure — status went back to
+      // opposite" screen forever on any failure, status went back to
       // "idle" but nothing ever called start() again (the only caller is a
       // mount-only effect). Surface a real error state with a retry
       // instead of a silent dead end.
@@ -120,7 +120,7 @@ export default function Match() {
           </h1>
           <p className="mt-4 text-[var(--fg-muted)]">
             {error || (friendId
-              ? <>Queued together with {friendName} — matched against another pair, or a single opponent if that's what's waiting.</>
+              ? <>Queued together with {friendName}, matched against another pair, or a single opponent if that's what's waiting.</>
               : <>Average wait is under 60 seconds when the queue has partners. Feel free to grab water.</>)}
           </p>
           {error && (
@@ -134,7 +134,7 @@ export default function Match() {
             <div className="mt-8 card p-5 text-left" data-testid="spar-offer">
               <div className="eyebrow">No one who really disagrees with you is online right now</div>
               <p className="mt-2 text-sm text-[var(--fg-muted)]">
-                Debate an AI sparring partner that argues the opposite of your view — then get a scored report on your arguments.
+                Debate an AI sparring partner that argues the opposite of your view, then get a scored report on your arguments.
                 You'll stay findable for real debates any time you come back here.
               </p>
               <button onClick={spar} disabled={sparring} className="btn-accent mt-4" data-testid="btn-start-spar">

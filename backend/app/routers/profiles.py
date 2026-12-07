@@ -1,4 +1,4 @@
-"""Public user profiles + the follow relationship (client brief #9, #11 —
+"""Public user profiles + the follow relationship (client brief #9, #11,
 one of three deliberately separate relationship systems: follows here,
 friends and subscriptions land with the rest of Phase 3/4).
 """
@@ -23,7 +23,7 @@ from ..storage import put_object
 router = APIRouter()
 
 HANDLE_RE = re.compile(r"^[a-z0-9_.]{3,20}$")
-# Matches this app's own top-level route segments — not load-bearing for
+# Matches this app's own top-level route segments, not load-bearing for
 # routing today (profiles are only ever reached via /u/{user_id}, never
 # /u/{handle}), but blocking them anyway is cheap and avoids the confusing
 # "@settings" or "@watch" showing up as someone's real handle.
@@ -42,12 +42,12 @@ class ProfileUpdate(BaseModel):
 @router.get("/users/search")
 async def search_users(q: str, viewer: Optional[User] = Depends(get_current_user_optional)):
     """Powers the Friends page's "find people" box AND the home feed's main
-    search bar (client brief #9's discovery half — searching for a person,
+    search bar (client brief #9's discovery half, searching for a person,
     not just a debate). Public: works for anonymous callers the same way
     debate search already does, not gated like the rest of this file's
     friend-graph endpoints, since every profile this returns is already
     public via /u/{id} regardless of who's asking. Registered before
-    /users/{user_id} on purpose — both are single-segment paths, and FastAPI
+    /users/{user_id} on purpose, both are single-segment paths, and FastAPI
     matches static routes in registration order (same reasoning as
     /clips/roots vs /clips/{clip_id})."""
     term = q.strip()
@@ -102,7 +102,7 @@ async def search_users(q: str, viewer: Optional[User] = Depends(get_current_user
 
 @router.get("/users/discover")
 async def discover_users(viewer: Optional[User] = Depends(get_current_user_optional)):
-    """A passive browse surface for people — until now, Friends.jsx's search
+    """A passive browse surface for people, until now, Friends.jsx's search
     box was the ONLY way to find anyone, which does nothing for a brand-new
     user with zero contacts and nobody's name to type. Recently-joined
     debaters first (the people most worth surfacing to someone new), then
@@ -187,7 +187,7 @@ async def get_public_profile(user_id: str, viewer: Optional[User] = Depends(get_
     # AI coach flags, persisted per-kind (see hubs.py:maybe_run_coach) so a
     # one-off nudge builds into a real signal over time instead of being
     # thrown away after the in-room toast/poll cycle. "steelman" isn't a
-    # flag like the others — it's the coach noting good-faith engagement —
+    # flag like the others, it's the coach noting good-faith engagement,
     # so it's kept separate from the fallacy/tone/dodge total.
     coach_flags = doc.get("coach_flags") or {}
     coach_flags_total = sum(v for k, v in coach_flags.items() if k != "steelman")
@@ -219,10 +219,10 @@ async def get_public_profile(user_id: str, viewer: Optional[User] = Depends(get_
 
 @router.get("/users/{user_id}/topic-stances")
 async def get_topic_stances(user_id: str):
-    """Client brief #10 — the list-of-spectrums that replaces the old single
+    """Client brief #10, the list-of-spectrums that replaces the old single
     two-axis square map. Only topics the user has actually been scored on.
     Each topic also carries `shift`: how far position has moved since the
-    very first recorded value for that topic — None until there's at least
+    very first recorded value for that topic, None until there's at least
     a second data point (a bare baseline isn't a "shift" yet)."""
     docs = await db.topic_stances.find({"user_id": user_id}, {"_id": 0}).sort("updated_at", -1).to_list(200)
     for d in docs:
@@ -235,14 +235,14 @@ async def get_topic_stances(user_id: str):
 
 @router.get("/users/{user_id}/debates")
 async def list_user_debates(user_id: str, viewer: Optional[User] = Depends(get_current_user_optional)):
-    """A debater's public archive + live-now status — client brief #9's
+    """A debater's public archive + live-now status, client brief #9's
     "channel page" half of a profile (topic-stances above is the other
     half). Same public/unlisted visibility rule as the main feed
     (routers/public.py), scoped to rooms this person was any kind of
-    participant in — original, party member, or approved joiner.
+    participant in, original, party member, or approved joiner.
 
     The owner viewing their own profile is the one exception: they see
-    every debate they've been part of regardless of archive_visibility —
+    every debate they've been part of regardless of archive_visibility,
     including ended ones that are still private/unlisted, or that never
     had archive_visibility set at all (the common case: nothing ever
     defaults it). Without this there'd be no way to find and manage
@@ -273,13 +273,13 @@ async def list_user_debates(user_id: str, viewer: Optional[User] = Depends(get_c
 
 @router.get("/users/{user_id}/clips")
 async def list_user_clips(user_id: str, viewer: Optional[User] = Depends(get_current_user_optional)):
-    """Claim Trees content this person has posted — root claims and replies
+    """Claim Trees content this person has posted, root claims and replies
     alike, for the profile's Claims tab (the async-video counterpart to the
     Debates tab above).
 
     Owner sees everything, including unlisted, so they can find and manage
     it; everyone else only sees what's actually listed. "Unlisted" is meant
-    to pull a clip out of browsing/discovery surfaces — the profile's Claims
+    to pull a clip out of browsing/discovery surfaces, the profile's Claims
     tab is one of those for a non-owner visitor, same as list_root_claims
     (routers/clips.py) is for the main feed. Direct links and the reply
     tree are deliberately NOT gated this way (get_clip/list_replies), since
@@ -304,7 +304,7 @@ async def list_user_clips(user_id: str, viewer: Optional[User] = Depends(get_cur
 
 @router.get("/users/me/following")
 async def list_following(user: User = Depends(get_current_user)):
-    """Powers the sidebar's "Following" section — free, one-directional
+    """Powers the sidebar's "Following" section, free, one-directional
     follows (client brief #11), separate from friends and paid subscriptions."""
     docs = await db.follows.find({"follower_id": user.user_id}, {"_id": 0}).sort("created_at", -1).to_list(200)
     out = []
@@ -324,7 +324,7 @@ async def list_following(user: User = Depends(get_current_user)):
 
 @router.get("/users/me/subscriptions")
 async def list_subscriptions(user: User = Depends(get_current_user)):
-    """Powers the sidebar's "Subscriptions" section — the £2/mo paid,
+    """Powers the sidebar's "Subscriptions" section, the £2/mo paid,
     per-debater relationship (client brief #12), separate from follows."""
     docs = await db.subscriptions_debater.find({"subscriber_id": user.user_id, "active": True}, {"_id": 0}).to_list(200)
     out = []
@@ -343,7 +343,7 @@ async def list_subscriptions(user: User = Depends(get_current_user)):
 
 @router.delete("/users/me")
 async def delete_my_account(response: Response, user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
-    """Self-service account deletion (the right to erasure) — same cleanup
+    """Self-service account deletion (the right to erasure), same cleanup
     as the admin portal's delete, see app/accounts.py. Signs the caller out."""
     result = await delete_account(user.user_id)
     response.delete_cookie(
@@ -355,9 +355,9 @@ async def delete_my_account(response: Response, user: User = Depends(get_current
 
 @router.post("/users/me/profile", response_model=User)
 async def update_my_profile(payload: ProfileUpdate, user: User = Depends(get_current_user)):
-    """Settings page — editing display_name/bio/handle after onboarding
+    """Settings page, editing display_name/bio/handle after onboarding
     wasn't possible at all until now; onboarding/submit was the only write
-    path (and never touched handle at all — it's optional, set anytime)."""
+    path (and never touched handle at all, it's optional, set anytime)."""
     update = {}
     if payload.display_name is not None:
         name = payload.display_name.strip()[:40]
@@ -365,7 +365,7 @@ async def update_my_profile(payload: ProfileUpdate, user: User = Depends(get_cur
             raise HTTPException(status_code=400, detail="Display name can't be empty")
         update["display_name"] = name
     if payload.handle is not None:
-        # Stored and matched lowercase, without the "@" — every UI surface
+        # Stored and matched lowercase, without the "@", every UI surface
         # prepends that itself, same as display convention elsewhere (a
         # user typing "@hameed" is stripped to "hameed" defensively).
         handle = payload.handle.strip().lstrip("@").lower()
@@ -393,7 +393,7 @@ _PICTURE_EXT_CONTENT_TYPE = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "
 
 @router.post("/users/me/picture", response_model=User)
 async def upload_profile_picture(file: UploadFile = File(...), user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
-    """Same Vercel Blob pattern as verify.py's ID upload, but public — a
+    """Same Vercel Blob pattern as verify.py's ID upload, but public, a
     profile picture is exactly as visible as the Google photo it replaces,
     so (unlike verify.py's document) the URL is stored and served directly,
     matching clips.py's public-URL model. Marks picture_is_custom so a
@@ -413,7 +413,7 @@ async def upload_profile_picture(file: UploadFile = File(...), user: User = Depe
 
 @router.post("/users/me/become-debater")
 async def become_debater(user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
-    """One account, no separate viewer/debater signup (client brief #15) — a
+    """One account, no separate viewer/debater signup (client brief #15), a
     self-service toggle, same MVP posture as ID verification auto-approving:
     the only gate on actually going live is being onboarded + ID-verified."""
     await db.users.update_one({"user_id": user.user_id}, {"$set": {"is_debater": True}})

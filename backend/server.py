@@ -1,9 +1,9 @@
-"""Indifferent — API entrypoint.
+"""Indifferent, API entrypoint.
 
 Pairs users with opposing views for live video/text debate, now generalized
 beyond politics-only. This file just wires the app together: CORS, router
 mounts, startup/shutdown. Deployed on Vercel as a single serverless function
-(see api/index.py + vercel.json) — no persistent process, so realtime features
+(see api/index.py + vercel.json), no persistent process, so realtime features
 (chat, coach nudges, spectator comments/likes/count) are REST polling, not
 WebSockets; see routers/rooms.py and routers/public.py.
 
@@ -14,7 +14,7 @@ Implementation lives in app/:
   models.py   Pydantic models
   llm.py      LLM integration (Groq, via the official groq SDK)
   storage.py  Vercel Blob object storage (clip uploads, ID-verification docs)
-  hubs.py     the AI debate coach (stateless, DB-backed — see its docstring)
+  hubs.py     the AI debate coach (stateless, DB-backed, see its docstring)
   categories.py  fixed broad category list
   routers/    one module per REST feature area
 """
@@ -39,7 +39,7 @@ for module in (health, auth, onboarding, verify, match, rooms, public, livekit, 
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    # Wildcard + credentials is invalid per the CORS spec — browsers reject
+    # Wildcard + credentials is invalid per the CORS spec, browsers reject
     # it outright, which is exactly what happens if CORS_ORIGINS is ever
     # unset (a new environment, an accidentally-cleared var): every request
     # fails auth with nothing but an opaque browser network error to go on.
@@ -63,7 +63,7 @@ async def startup():
         logger.error(f"init_storage failed at startup, continuing without it: {e}")
     if not DB_SETUP_ON_STARTUP:
         # On Vercel this handler runs on EVERY cold start, and create_indexes
-        # is ~55 sequential round trips to Atlas plus a dedupe aggregation —
+        # is ~55 sequential round trips to Atlas plus a dedupe aggregation,
         # most of a ~8s first-request delay. Indexes persist in the database,
         # so production runs them once per schema change instead:
         #   uv run --frozen python -m scripts.setup_db   (see that script)
@@ -72,7 +72,7 @@ async def startup():
         await create_indexes()
     except Exception as e:
         # Don't let a transient Atlas hiccup at cold-start take down every
-        # endpoint (including ones that don't even touch the DB) — indexes
+        # endpoint (including ones that don't even touch the DB), indexes
         # are a perf/integrity nicety, not something request handling should
         # be gated on. This matters more on serverless than it did on a
         # persistent server: cold starts (and so this handler) run far more

@@ -1,4 +1,4 @@
-# Runtime dependencies only — this is what Vercel installs and deploys.
+# Runtime dependencies only, this is what Vercel installs and deploys.
 # Dev-only tooling (linters, test runner, formatters) lives in
 # requirements-dev.txt so it never ships in the serverless bundle.
 #

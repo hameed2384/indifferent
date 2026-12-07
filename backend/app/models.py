@@ -16,11 +16,11 @@ class User(BaseModel):
     email: str
     name: str
     picture: Optional[str] = None
-    picture_is_custom: bool = False  # True once the user uploads their own photo — google_callback then stops overwriting it on future logins
+    picture_is_custom: bool = False  # True once the user uploads their own photo, google_callback then stops overwriting it on future logins
     display_name: Optional[str] = None
-    handle: Optional[str] = None  # unique, e.g. "hameed" (displayed as "@hameed") — separate from the non-unique display_name
+    handle: Optional[str] = None  # unique, e.g. "hameed" (displayed as "@hameed"), separate from the non-unique display_name
     bio: Optional[str] = None
-    stance: Optional[StanceScores] = None  # legacy 2-axis political field — dead for new-flow users, see interest_tags
+    stance: Optional[StanceScores] = None  # legacy 2-axis political field, dead for new-flow users, see interest_tags
     interest_tags: List[str] = []  # up to 3 tags chosen at (new-style) onboarding; gates matchmaking
     onboarded: bool = False
     id_verified: bool = False
@@ -28,7 +28,7 @@ class User(BaseModel):
     debates: int = 0
     minds_changed: int = 0
     referral_count: int = 0
-    streak_count: int = 0  # consecutive days with a completed debate — see app/streaks.py
+    streak_count: int = 0  # consecutive days with a completed debate, see app/streaks.py
     streak_last_date: Optional[str] = None  # ISO date (UTC) the streak was last bumped
     streak_freeze_used_at: Optional[str] = None  # ISO date the one-skip-a-month grace was last spent
     is_debater: bool = False
@@ -59,7 +59,7 @@ class OnboardingSubmit(BaseModel):
     free_text: Optional[str] = ""
     display_name: Optional[str] = None
     bio: Optional[str] = None
-    # "I'm 18+ and accept the Terms and Privacy Policy" — required (see
+    # "I'm 18+ and accept the Terms and Privacy Policy", required (see
     # onboarding.submit_onboarding). Live video with strangers is adults-only.
     accepted_terms: bool = False
 
@@ -73,12 +73,12 @@ class MatchFeedback(BaseModel):
 
 class GoLiveRequest(BaseModel):
     category: str
-    title: str  # required — the broadcaster's own words; the one case with a real single decider
+    title: str  # required, the broadcaster's own words; the one case with a real single decider
     description: Optional[str] = None  # optional longer context, shown only on the watch page
 
 
 class JoinRequestCreate(BaseModel):
-    side: str  # "a" | "b" — which side the subscriber wants to join
+    side: str  # "a" | "b", which side the subscriber wants to join
 
 
 class JoinRequestDecision(BaseModel):
@@ -94,16 +94,16 @@ class PartyEnqueueRequest(BaseModel):
 
 
 class ArchiveVisibility(BaseModel):
-    visibility: str  # "private" | "unlisted" | "public" — only accepts a MORE-private move; see routers/rooms.py
+    visibility: str  # "private" | "unlisted" | "public", only accepts a MORE-private move; see routers/rooms.py
 
 class ArchiveVisibilityRequestIn(BaseModel):
-    visibility: str  # the LESS-private state being requested — "unlisted" | "public"
+    visibility: str  # the LESS-private state being requested, "unlisted" | "public"
 
 class ArchiveVisibilityDecision(BaseModel):
     approve: bool
 
 class PublishConsent(BaseModel):
-    topic_index: Optional[int] = None  # 0/1/2 — this side's preferred pre-generated topic, optional
+    topic_index: Optional[int] = None  # 0/1/2, this side's preferred pre-generated topic, optional
 
 class RoomInfoUpdate(BaseModel):
     title: Optional[str] = None
@@ -119,7 +119,7 @@ class ClipUpdate(BaseModel):
 
 
 class TopicStance(BaseModel):
-    """Per-(user, topic) position — the single generalized model onboarding now
+    """Per-(user, topic) position, the single generalized model onboarding now
     writes one row of per tag chosen (topic == category == the tag itself),
     including Politics, which is no longer special-cased onto the legacy
     `StanceScores`/`User.stance` two-axis fields. Matchmaking reads directly

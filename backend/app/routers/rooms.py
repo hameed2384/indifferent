@@ -57,12 +57,12 @@ def _require_founding(room: dict, user_id: str):
 @router.post("/rooms/golive")
 async def go_live(payload: GoLiveRequest, user: User = Depends(get_current_user)):
     """On-demand broadcast: a debater picks a category and is immediately live
-    and discoverable — no matchmaking, no scheduling (client brief: "a debater
+    and discoverable, no matchmaking, no scheduling (client brief: "a debater
     should not have to think 'this debate is scheduled for 8pm'"). Starts with
     only side A filled; side B is an open seat a subscriber can request to
-    fill (see #13 — request_to_join/decide_join_request below). Reuses
+    fill (see #13, request_to_join/decide_join_request below). Reuses
     the exact same rooms/publish/chat/coach machinery as a matched room from
-    that point on — a live-feed card doesn't know or care how its room started.
+    that point on, a live-feed card doesn't know or care how its room started.
     """
     if not user.onboarded:
         raise HTTPException(status_code=400, detail="Complete onboarding first")
@@ -87,21 +87,21 @@ async def go_live(payload: GoLiveRequest, user: User = Depends(get_current_user)
         "founding_members": [user.user_id],
         "opposition_score": None,
         "topics": [],
-        # The one case with a real, unambiguous single decider — the
+        # The one case with a real, unambiguous single decider, the
         # broadcaster is the only participant when this is created, same as
         # any livestream platform asking "what's this stream about?" before
         # you go live. Kept separate from `topics` (AI-suggested prompts for
         # matched rooms) so provenance never blurs: human-typed vs.
         # AI-generated are always distinguishable in the data itself.
         "custom_title": title,
-        # Longer, optional context — deliberately NOT shown on cards/feeds,
+        # Longer, optional context, deliberately NOT shown on cards/feeds,
         # only on the watch page itself once a viewer opens the stream and
         # scrolls past the video, so the feed stays scannable.
         "description": (payload.description or "").strip()[:2000] or None,
         "categories": [payload.category],
         "created_at": now,
         "status": "active",
-        # A solo go-live room is public the moment it's created — that's the
+        # A solo go-live room is public the moment it's created, that's the
         # entire point (immediately discoverable), unlike a matched room where
         # both sides must separately opt in via /publish.
         "is_public": True,
@@ -137,7 +137,7 @@ async def get_room(room_id: str, user: User = Depends(get_current_user)):
                 "is_self": uid == user.user_id,
                 "is_founding": uid in founding,
                 # Only the two ORIGINAL primaries control publishing (see
-                # /rooms/{id}/publish) — party partners and approved joiners,
+                # /rooms/{id}/publish), party partners and approved joiners,
                 # founding or not, don't get a vote on going public.
                 "is_primary": uid == room.get(f"user_{side}"),
             })
@@ -162,12 +162,12 @@ async def get_room(room_id: str, user: User = Depends(get_current_user)):
         "join_requests": join_requests,
         "kick_votes": kick_votes,
         # For the topic-preference picker bundled into the publish toggle
-        # (see public.py:toggle_publish) — each side's own pick, if any, and
+        # (see public.py:toggle_publish), each side's own pick, if any, and
         # whether THIS viewer already made one, so the UI doesn't re-prompt.
         "topic_pref_a": room.get("topic_pref_a"),
         "topic_pref_b": room.get("topic_pref_b"),
         # Only the original Go-Live broadcaster can edit title/description
-        # after the fact — a matched debate's topics come from
+        # after the fact, a matched debate's topics come from
         # generate_topics() and the mutual-agreement flow in
         # public.py:set_topic_preference, never a free-text edit (see
         # update_room_info below for why non-empty topics excludes this).
@@ -180,7 +180,7 @@ async def update_room_info(room_id: str, payload: RoomInfoUpdate, user: User = D
     """Lets the original Go-Live broadcaster fix a typo or add/change their
     description after going live. Restricted to rooms with no AI-generated
     topics (i.e. Go-Live rooms, not matched ones) and to user_a specifically
-    (the room's original creator) — a later joiner filling the open seat
+    (the room's original creator), a later joiner filling the open seat
     never gets to rewrite a stream that was already named before they
     arrived."""
     room = await db.rooms.find_one({"room_id": room_id}, {"_id": 0})
@@ -210,7 +210,7 @@ async def update_room_info(room_id: str, payload: RoomInfoUpdate, user: User = D
 @router.post("/rooms/{room_id}/invite")
 async def invite_friends(room_id: str, payload: RoomInviteIn, user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
     """Notify a friend that this room is live so they can come watch or,
-    if there's an open seat, request to join — reuses the same
+    if there's an open seat, request to join, reuses the same
     accept/decline join-request flow every other viewer goes through
     rather than dropping an invited friend straight into the debate, so
     a founding debater still gets a say either way."""
@@ -252,7 +252,7 @@ async def send_chat(
     user: User = Depends(get_current_user),
     _rl: None = Depends(rate_limit("room_chat", limit=30, window_seconds=60)),
 ):
-    """Send a chat message. Replaces the old WS 'chat' frame — clients poll
+    """Send a chat message. Replaces the old WS 'chat' frame, clients poll
     GET /rooms/{room_id}/messages for new messages (and coach nudges) instead
     of receiving a push."""
     room = await db.rooms.find_one({"room_id": room_id}, {"_id": 0})
@@ -313,11 +313,11 @@ async def upload_recording_chunk(
     """The free-tier debate-recording workaround: no LiveKit Egress (real
     per-minute cost), no server-side compositing. Each participant's own
     browser records ITS OWN local camera+mic in ~15s MediaRecorder chunks
-    and uploads them progressively during the call (see ChatRoom.jsx) —
+    and uploads them progressively during the call (see ChatRoom.jsx),
     reuses the exact same storage.put_object path clips.py already uses,
     so every chunk comfortably clears the existing small-upload size limit
     without needing a new client-direct-upload flow. Playback stitches
-    chunks back into a sequence per side rather than one seamless file —
+    chunks back into a sequence per side rather than one seamless file,
     a real, accepted quality/complexity tradeoff versus a paid pipeline.
     """
     room = await db.rooms.find_one({"room_id": room_id}, {"_id": 0})
@@ -349,7 +349,7 @@ async def upload_room_thumbnail(
     _xhr: None = Depends(require_xhr),
 ):
     """Auto-thumbnail for the home feed's debate cards (DebateCard.jsx),
-    which otherwise show a flat category-color gradient — there's no
+    which otherwise show a flat category-color gradient, there's no
     server-side compositing (see recording-chunk above) to extract a frame
     from, so ChatRoom.jsx instead grabs a snapshot of the live video tiles
     onto a canvas client-side, once, a little into the debate, and posts it
@@ -404,10 +404,10 @@ def _visibility_rank(room: dict) -> int:
 
 @router.post("/rooms/{room_id}/archive-visibility")
 async def set_archive_visibility(room_id: str, payload: ArchiveVisibility, user: User = Depends(get_current_user)):
-    """Moving to MORE privacy only — either founding debater can always do
+    """Moving to MORE privacy only, either founding debater can always do
     this unilaterally, no consent needed, at any time (even with a request
     pending; this always wins over that). Moving to LESS privacy is a
-    different, mutual-consent action — see /request and /decide below.
+    different, mutual-consent action, see /request and /decide below.
     Integrity guarantee: nothing in this file ever sets archive_visibility
     to a less-private value except decide_archive_visibility's own
     approve=True branch, and that always requires the OTHER founding
@@ -419,7 +419,7 @@ async def set_archive_visibility(room_id: str, payload: ArchiveVisibility, user:
     if room.get("status") != "ended":
         raise HTTPException(status_code=400, detail="Debate must have ended first")
     if _VISIBILITY_RANK[payload.visibility] > _visibility_rank(room):
-        raise HTTPException(status_code=400, detail="Making this MORE visible needs the other debater's approval — use /archive-visibility/request")
+        raise HTTPException(status_code=400, detail="Making this MORE visible needs the other debater's approval, use /archive-visibility/request")
     await db.rooms.update_one({"room_id": room_id}, {"$set": {"archive_visibility": payload.visibility, "pending_visibility_request": None}})
     return {"archive_visibility": payload.visibility}
 
@@ -429,14 +429,14 @@ async def request_archive_visibility(
     room_id: str, payload: ArchiveVisibilityRequestIn,
     user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr),
 ):
-    """Requesting MORE exposure than today — the one case that can't just
+    """Requesting MORE exposure than today, the one case that can't just
     happen unilaterally. A solo go-live room (no second founding debater)
     has no one else whose consent is needed, so it applies immediately;
     a two-debater room stores a single pending request for the other
-    founding debater to approve or deny (see decide_archive_visibility) —
+    founding debater to approve or deny (see decide_archive_visibility),
     archive_visibility itself is never touched here."""
     if payload.visibility not in ("unlisted", "public"):
-        raise HTTPException(status_code=400, detail="Can only request 'unlisted' or 'public' — becoming more private never needs a request")
+        raise HTTPException(status_code=400, detail="Can only request 'unlisted' or 'public', becoming more private never needs a request")
     room = await db.rooms.find_one({"room_id": room_id}, {"_id": 0})
     _require_founding(room, user.user_id)
     if room.get("status") != "ended":
@@ -485,7 +485,7 @@ async def decide_archive_visibility(
 @router.post("/rooms/{room_id}/join-requests")
 async def request_to_join(room_id: str, payload: JoinRequestCreate, user: User = Depends(get_current_user)):
     """A subscriber asks to join a live debate as a third (or fourth) voice.
-    Requires being subscribed to at least one founding debater on the room —
+    Requires being subscribed to at least one founding debater on the room,
     that's the whole premise of "a subscriber requests to join" (client brief
     #13). Needs unanimous approval from every founding member before the
     requester actually becomes a participant (see the /decide endpoint)."""
@@ -527,7 +527,7 @@ async def request_to_join(room_id: str, payload: JoinRequestCreate, user: User =
 
 @router.get("/rooms/{room_id}/join-status")
 async def my_join_status(room_id: str, user: User = Depends(get_current_user)):
-    """Polled by a spectator who's requested to join — tells them when they've
+    """Polled by a spectator who's requested to join, tells them when they've
     been let in (at which point /room/{id} has them as a real participant) or
     turned down (any single founding member declining ends the request)."""
     room = await db.rooms.find_one({"room_id": room_id}, {"_id": 0})
@@ -554,7 +554,7 @@ async def decide_join_request(room_id: str, requester_id: str, payload: JoinRequ
         )
         return {"status": "rejected"}
 
-    # $addToSet on find_one_and_update is a single atomic document op — unlike
+    # $addToSet on find_one_and_update is a single atomic document op, unlike
     # read-array/append-in-Python/$set-whole-array, two founders approving
     # within the same instant can't clobber each other's vote (each request
     # returning the post-update doc means "approvals" always reflects every
@@ -571,7 +571,7 @@ async def decide_join_request(room_id: str, requester_id: str, payload: JoinRequ
     if not set(founding).issubset(approvals):
         return {"status": "pending", "approvals": approvals, "needed": founding}
 
-    # Unanimous — seat them and clear the request. find_one_and_delete is the
+    # Unanimous, seat them and clear the request. find_one_and_delete is the
     # atomic "am I the one who gets to seat them" gate: if two founders' final
     # votes both observe unanimity, only whichever one actually deletes the
     # request document proceeds past this point.
@@ -580,7 +580,7 @@ async def decide_join_request(room_id: str, requester_id: str, payload: JoinRequ
         return {"status": "approved"}
     side = req["side"]
     # The capacity check and the seat-add must be one atomic operation, not a
-    # read-then-write — two different requesters approved to unanimity for
+    # read-then-write, two different requesters approved to unanimity for
     # the same side within the same instant would otherwise both pass a
     # capacity check against a stale `room` snapshot and together overfill it.
     side_field, extra_field = f"user_{side}", f"extra_{side}"
@@ -611,7 +611,7 @@ async def decide_join_request(room_id: str, requester_id: str, payload: JoinRequ
 @router.post("/rooms/{room_id}/kick-votes")
 async def cast_kick_vote(room_id: str, payload: KickVoteCreate, user: User = Depends(get_current_user)):
     """Removal requires a unanimous vote of the room's ORIGINAL/founding
-    debaters only — a subscriber who joined later has no say in kicking
+    debaters only, a subscriber who joined later has no say in kicking
     anyone, and can't be the one others rally to keep (client brief #13)."""
     room = await db.rooms.find_one({"room_id": room_id}, {"_id": 0})
     _require_founding(room, user.user_id)
@@ -619,7 +619,7 @@ async def cast_kick_vote(room_id: str, payload: KickVoteCreate, user: User = Dep
     if payload.target_user_id in founding or not is_participant(room, payload.target_user_id):
         raise HTTPException(status_code=400, detail="Target must be a non-founding participant")
 
-    # $addToSet, not read-array/append/$set-whole-array — see the identical
+    # $addToSet, not read-array/append/$set-whole-array, see the identical
     # reasoning on join-request approvals above; this was the same
     # lost-update shape (two founders voting within the same instant could
     # clobber each other's vote and a unanimous kick would never complete).
@@ -637,7 +637,7 @@ async def cast_kick_vote(room_id: str, payload: KickVoteCreate, user: User = Dep
     if not set(founding).issubset(votes):
         return {"status": "pending", "votes": votes, "needed": founding}
 
-    # Unanimous — only whichever concurrent request actually deletes the vote
+    # Unanimous, only whichever concurrent request actually deletes the vote
     # doc proceeds to kick (same atomic single-actor gate as join-requests).
     deleted = await db.room_kick_votes.find_one_and_delete({"room_id": room_id, "target_user_id": payload.target_user_id})
     if not deleted:

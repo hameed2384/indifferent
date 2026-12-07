@@ -24,7 +24,7 @@ import { setVisibleInterval } from "@/lib/poll";
 import { CONTAINER_WIDE, FEED_GRID } from "@/lib/layout";
 
 /** Interleaves one ad card into a feed row at a fixed position, YouTube-style
- * — only when the row has enough real cards for it not to dominate. */
+ *, only when the row has enough real cards for it not to dominate. */
 function withAd(cards, afterIndex = 2) {
   if (cards.length <= afterIndex) return cards;
   const out = cards.slice(0, afterIndex + 1);
@@ -50,7 +50,7 @@ function PersonCard({ p, onClick }) {
   );
 }
 
-// Sentinel value for activeCategory, not a real category name — routes the
+// Sentinel value for activeCategory, not a real category name, routes the
 // feed fetch to GET /users/me/bookmarks instead of GET /public/debates.
 const SAVED_KEY = "__saved__";
 
@@ -78,7 +78,7 @@ export default function Watch() {
   };
 
   // AI sparring needs onboarding (it argues against your stated stance) but
-  // not ID verification — no other person is involved.
+  // not ID verification, no other person is involved.
   const [sparring, setSparring] = useState(false);
   const spar = async () => {
     if (!user.onboarded) return navigate("/onboarding");
@@ -105,7 +105,7 @@ export default function Watch() {
 
   // Separate from the debate feed's own load effect below on purpose: this
   // doesn't care about activeCategory, and shouldn't re-run on that feed's
-  // 8s live poll — a person's name/handle isn't going to change that fast.
+  // 8s live poll, a person's name/handle isn't going to change that fast.
   useEffect(() => {
     const term = search.trim();
     if (term.length < 2) { setPeople([]); return; }
@@ -136,7 +136,7 @@ export default function Watch() {
         failStreak = 0;
         setFeedTrouble(false);
       } catch {
-        // A single missed poll isn't worth alarming anyone about — the feed
+        // A single missed poll isn't worth alarming anyone about, the feed
         // just goes stale for 8s and quietly retries. Only surface it once
         // that's happened enough in a row to actually mean something.
         failStreak += 1;
@@ -256,7 +256,7 @@ export default function Watch() {
             containing block taller than itself. items-start on this row
             keeps main's own height content-driven (correct), but as a side
             effect it also left this wrapper shrunk to exactly SideNav's own
-            height, giving the sticky sidebar nowhere to travel — it just
+            height, giving the sticky sidebar nowhere to travel, it just
             scrolled off with the page instead of sticking. Stretching only
             this wrapper to the row's full height (== main's height) fixes
             it without touching main's alignment. */}
@@ -295,7 +295,7 @@ export default function Watch() {
               <div>
                 <div className="eyebrow mb-1">BeIndifferent</div>
                 <div className="font-heading text-lg sm:text-xl font-semibold">Find your sharpest opposing viewpoint.</div>
-                <p className="text-sm text-[var(--fg-muted)] mt-1 max-w-xl">Debate a real person who disagrees — or warm up against an AI sparring partner and get scored on your arguments.</p>
+                <p className="text-sm text-[var(--fg-muted)] mt-1 max-w-xl">Debate a real person who disagrees, or warm up against an AI sparring partner and get scored on your arguments.</p>
               </div>
               <div className="flex flex-wrap gap-2 shrink-0">
                 <button onClick={findMatch} className="btn-accent text-sm" data-testid="btn-find-match">Find my opposite</button>
@@ -309,7 +309,7 @@ export default function Watch() {
           {feedTrouble && (
             <div className="mt-4 text-sm text-[var(--fg-subtle)] flex items-center gap-2" data-testid="feed-trouble-banner">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--danger)] shrink-0" />
-              Having trouble reaching the server — retrying…
+              Having trouble reaching the server, retrying…
             </div>
           )}
 
@@ -384,7 +384,7 @@ export default function Watch() {
 
 /** Icon-only trigger, mirrors AccountMenu's hand-rolled dropdown (same
  * click-outside behavior and styling) rather than the two actions
- * competing for nav space as separate buttons — one is a debater-only
+ * competing for nav space as separate buttons, one is a debater-only
  * broadcast, the other is matchmaking anyone can use, and both start
  * a debate, so they share one entry point instead of two. */
 function StartDebateMenu({ onGoLive, onFindMatch }) {
@@ -485,7 +485,7 @@ function GoLiveModal({ categories, onClose, onStarted }) {
       <div ref={modalRef} role="dialog" aria-modal="true" aria-label="Go live" className="card w-full max-w-md p-6 sm:p-8">
         <div className="eyebrow">Go live</div>
         <h2 className="font-heading text-2xl font-semibold mt-2">Pick a category</h2>
-        <p className="mt-2 text-sm text-[var(--fg-muted)]">You're immediately live and discoverable — no scheduling.</p>
+        <p className="mt-2 text-sm text-[var(--fg-muted)]">You're immediately live and discoverable, no scheduling.</p>
         <div className="mt-6 grid grid-cols-2 gap-2 max-h-64 overflow-y-auto">
           {categories.map((c) => (
             <button

@@ -13,7 +13,7 @@ import { RowSkeletonList } from "@/components/SkeletonCard";
 import InstagramPublisher from "@/components/InstagramPublisher";
 
 function timeAgo(iso) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
   if (mins < 1) return "just now";
   if (mins < 60) return `${mins}m ago`;
@@ -99,7 +99,7 @@ function UsersManagement() {
               <div key={u.user_id} className="flex items-center justify-between gap-3 py-3" data-testid={`admin-user-${u.user_id}`}>
                 <button onClick={() => navigate(`/u/${u.user_id}`)} className="min-w-0 text-left hover:underline">
                   <div className="text-sm font-medium truncate inline-flex items-center gap-1.5">
-                    {u.display_name || "—"}
+                    {u.display_name || "-"}
                     {u.is_admin && <span className="chip-accent !py-0 !px-1.5 text-[10px]">Admin</span>}
                     {u.admin_flagged && <span className="chip !py-0 !px-1.5 text-[10px] !border-[var(--danger)] !text-[var(--danger)]">Flagged</span>}
                     {u.is_debater && <span className="chip !py-0 !px-1.5 text-[10px]">Debater</span>}
@@ -139,7 +139,7 @@ function UsersManagement() {
       {deleteTarget && (
         <ConfirmModal
           title={`Permanently delete ${deleteTarget.label}?`}
-          body="Removes the account, sessions, friendships, follows, subscriptions, and topic history — frees up the email to sign up fresh. Past debates and claims they were part of stay (other people's history), just showing a generic name. This can't be undone."
+          body="Removes the account, sessions, friendships, follows, subscriptions, and topic history, frees up the email to sign up fresh. Past debates and claims they were part of stay (other people's history), just showing a generic name. This can't be undone."
           confirmLabel="Delete account"
           busy={busyId === deleteTarget.user_id}
           onConfirm={confirmDelete}
@@ -190,7 +190,7 @@ function VerificationQueue() {
               rel="noreferrer"
               className="btn-outline !px-2.5 !py-1 !text-xs inline-flex items-center gap-1"
               data-testid={`btn-view-document-${u.user_id}`}
-              title="Opens the submitted ID document in a new tab — the only place this document is ever viewable, no public link exists"
+              title="Opens the submitted ID document in a new tab, the only place this document is ever viewable, no public link exists"
             >
               <FileText className="w-3 h-3" /> View ID
             </a>
@@ -269,7 +269,7 @@ function MarketingDraft() {
     setLoading(true);
     api.get("/admin/social/draft-of-the-week")
       .then(({ data }) => setDraft(data))
-      .catch(() => setDraft({ available: false, reason: "Couldn't load a draft — try again." }))
+      .catch(() => setDraft({ available: false, reason: "Couldn't load a draft, try again." }))
       .finally(() => setLoading(false));
   };
   useEffect(load, []);
@@ -283,7 +283,7 @@ function MarketingDraft() {
       toast.success("Caption copied");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Couldn't copy — select the text manually");
+      toast.error("Couldn't copy, select the text manually");
     }
   };
 
@@ -295,9 +295,9 @@ function MarketingDraft() {
   return (
     <div className="space-y-4">
       <p className="text-xs text-[var(--fg-subtle)]">
-        Drafted from real platform activity (most-liked and most-voted public debate, last 7 days) — nothing is posted
+        Drafted from real platform activity (most-liked and most-voted public debate, last 7 days), nothing is posted
         automatically. Copy this and post it yourself until the Instagram/Meta integration exists.
-        {draft.is_fallback_caption && " AI caption generation is unavailable right now — this is a plain templated fallback."}
+        {draft.is_fallback_caption && " AI caption generation is unavailable right now, this is a plain templated fallback."}
       </p>
       <div className="grid sm:grid-cols-[200px_1fr] gap-4">
         {draft.thumbnail_url ? (
@@ -493,7 +493,7 @@ export default function Admin() {
         {accessDenied ? (
           <div className="card p-10 text-center">
             <div className="font-heading text-lg font-semibold">Admin only</div>
-            <p className="mt-1 text-sm text-[var(--fg-muted)]">Signed in as {user?.email} — this account isn't on the admin list.</p>
+            <p className="mt-1 text-sm text-[var(--fg-muted)]">Signed in as {user?.email}, this account isn't on the admin list.</p>
           </div>
         ) : (
           <>

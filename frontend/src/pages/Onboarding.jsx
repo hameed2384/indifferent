@@ -18,7 +18,7 @@ export default function Onboarding() {
   const { setUser } = useAuth();
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
-  const [tags, setTags] = useState([]); // fixed-list picks only — "Other" itself is never pushed in here
+  const [tags, setTags] = useState([]); // fixed-list picks only, "Other" itself is never pushed in here
   const [otherActive, setOtherActive] = useState(false);
   const [customTag, setCustomTag] = useState("");
   const [questions, setQuestions] = useState([]);
@@ -35,18 +35,18 @@ export default function Onboarding() {
     api.get("/categories").then(({ data }) => setCategories(data.categories || [])).catch(() => {});
   }, []);
 
-  // The number of slots in use — "Other" takes up a slot the instant it's
+  // The number of slots in use, "Other" takes up a slot the instant it's
   // toggled on, even before any text is typed, so a user can't pick 3 fixed
   // tags and then also open a 4th custom one.
   const slotsUsed = tags.length + (otherActive ? 1 : 0);
-  // What actually gets sent to the backend — the custom tag only counts once
+  // What actually gets sent to the backend, the custom tag only counts once
   // there's real text in it, so an empty, still-being-typed-into Other slot
   // never submits a blank tag.
   const effectiveTags = [...tags, ...(otherActive && customTag.trim() ? [customTag.trim()] : [])];
 
   const invalidateQuestions = () => {
     // Any tag change invalidates whatever questions were already generated
-    // for the old set — force a fresh /questions/generate call rather than
+    // for the old set, force a fresh /questions/generate call rather than
     // silently submitting answers that no longer match the chosen tags.
     setQuestions([]);
     setAnswers({});
@@ -131,7 +131,7 @@ export default function Onboarding() {
         <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl font-semibold mt-2 leading-tight">
           What do you actually care about?
         </h1>
-        <p className="mt-4 text-[var(--fg-muted)]">Pick what you're into — we'll find someone who disagrees with you about it.</p>
+        <p className="mt-4 text-[var(--fg-muted)]">Pick what you're into, we'll find someone who disagrees with you about it.</p>
         <p className="mt-2 text-xs text-[var(--fg-subtle)] flex items-center gap-1.5">
           <Lock className="w-3 h-3" /> Only your name and a stance summary are shared with your match.
         </p>
@@ -149,7 +149,7 @@ export default function Onboarding() {
 
         <section className="mt-10">
           <div className="eyebrow mb-2">Pick up to 3</div>
-          <p className="text-sm text-[var(--fg-muted)] mb-4">What do you have real opinions about? This decides what we'll ask next — and what you'll get matched to debate.</p>
+          <p className="text-sm text-[var(--fg-muted)] mb-4">What do you have real opinions about? This decides what we'll ask next, and what you'll get matched to debate.</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {categories.map((c) => {
               const isOther = c === "Other";
@@ -175,7 +175,7 @@ export default function Onboarding() {
                 value={customTag}
                 onChange={(e) => onCustomTagChange(e.target.value)}
                 className="field"
-                placeholder="Type your own — e.g. Cooking, Crypto, Philosophy"
+                placeholder="Type your own, e.g. Cooking, Crypto, Philosophy"
                 maxLength={30}
                 data-testid="onboarding-custom-tag-input"
               />

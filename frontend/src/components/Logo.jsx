@@ -6,7 +6,7 @@ const SIZES = {
 };
 
 /** The brand mark, in one place. favicon.svg is already a real, deliberately
- * designed logo (rounded square, accent-emerald dot, lowercase "i") — it was
+ * designed logo (rounded square, accent-emerald dot, lowercase "i"), it was
  * only ever wired as the browser-tab icon, never rendered inside the app
  * itself, which instead hand-typed the word "indifferent" independently on
  * every page. Always lowercase, matching the mark's own glyph. */

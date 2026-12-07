@@ -32,14 +32,14 @@ function InviteSection({ user }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Couldn't copy — copy the link manually");
+      toast.error("Couldn't copy, copy the link manually");
     }
   };
 
   return (
     <Section title="Invite friends">
       <p className="text-sm text-[var(--fg-muted)] mb-3">
-        Share your link — anyone who signs up through it counts toward your referrals.
+        Share your link, anyone who signs up through it counts toward your referrals.
         {user.referral_count > 0 && <span className="font-medium text-[var(--fg)]"> {user.referral_count} so far.</span>}
       </p>
       <div className="flex items-center gap-2">
@@ -93,7 +93,7 @@ export default function Settings() {
     setSavingProfile(true);
     try {
       const payload = { display_name: displayName.trim(), bio };
-      // Only sent when actually changed — an unset handle stays unset
+      // Only sent when actually changed, an unset handle stays unset
       // rather than round-tripping "" through validation on every save.
       if (handle.trim() !== (user.handle || "")) payload.handle = handle.trim();
       const { data } = await api.post("/users/me/profile", payload);
@@ -106,9 +106,9 @@ export default function Settings() {
     }
   };
 
-  // Downscales client-side before upload — avoids shipping a multi-MB phone
+  // Downscales client-side before upload, avoids shipping a multi-MB phone
   // photo for what renders as a ~48px circle everywhere, with no backend
-  // image-processing dependency needed (none exists — see profiles.py).
+  // image-processing dependency needed (none exists, see profiles.py).
   const resizeImage = (file, maxSize = 512) => new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
@@ -162,7 +162,7 @@ export default function Settings() {
     try {
       await api.post("/users/me/become-debater");
       setUser((u) => ({ ...u, is_debater: true }));
-      toast.success("You're a debater now — go live any time from Watch.");
+      toast.success("You're a debater now, go live any time from Watch.");
     } catch {
       toast.error("Couldn't update your account");
     } finally {
@@ -249,7 +249,7 @@ export default function Settings() {
                 data-testid="settings-handle"
               />
             </div>
-            <div className="text-xs text-[var(--fg-subtle)] mt-1">Unique — how people find you in search. Letters, numbers, underscores, periods.</div>
+            <div className="text-xs text-[var(--fg-subtle)] mt-1">Unique, how people find you in search. Letters, numbers, underscores, periods.</div>
           </label>
           <label className="block mb-4">
             <span className="text-xs font-medium text-[var(--fg-muted)] mb-1 block">Bio</span>
@@ -286,7 +286,7 @@ export default function Settings() {
 
         <Section title="Debater status">
           {user.is_debater ? (
-            <p className="text-sm text-[var(--accent)] font-medium">You're a debater — go live any time from Watch.</p>
+            <p className="text-sm text-[var(--accent)] font-medium">You're a debater, go live any time from Watch.</p>
           ) : (
             <>
               <p className="text-sm text-[var(--fg-muted)] mb-3">Debaters can go live on demand and accept {DEBATER_SUB_PRICE} subscribers.</p>
@@ -299,11 +299,11 @@ export default function Settings() {
 
         {PAYMENTS_ENABLED && <Section title="Membership">
           {user.ad_free ? (
-            <p className="text-sm text-[var(--accent)] font-medium">You're a member — no ads anywhere ✓</p>
+            <p className="text-sm text-[var(--accent)] font-medium">You're a member, no ads anywhere ✓</p>
           ) : (
             <>
-              <p className="text-sm text-[var(--fg-muted)] mb-3">Members get no ads anywhere on the site, {MEMBERSHIP_PRICE}. This is separate from subscribing to a specific debater (from their profile) — membership is about your own experience of the whole platform, not supporting any one person.</p>
-              <button onClick={becomeMember} className="btn-outline text-sm" data-testid="settings-become-member">Become a member — {MEMBERSHIP_PRICE}</button>
+              <p className="text-sm text-[var(--fg-muted)] mb-3">Members get no ads anywhere on the site, {MEMBERSHIP_PRICE}. This is separate from subscribing to a specific debater (from their profile), membership is about your own experience of the whole platform, not supporting any one person.</p>
+              <button onClick={becomeMember} className="btn-outline text-sm" data-testid="settings-become-member">Become a member, {MEMBERSHIP_PRICE}</button>
             </>
           )}
         </Section>}

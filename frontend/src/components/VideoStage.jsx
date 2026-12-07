@@ -18,13 +18,13 @@ export function VideoControls({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {/* View mode toggle — hidden on mobile (mobile always uses spotlight layout) */}
+      {/* View mode toggle, hidden on mobile (mobile always uses spotlight layout) */}
       <div className="hidden md:inline-flex rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] overflow-hidden">
         <button
           onClick={() => onViewModeChange("normal")}
           data-testid="view-mode-normal"
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium ${!isCinema ? "bg-[var(--fg)] text-[var(--bg)]" : "text-[var(--fg-muted)] hover:bg-[var(--bg-muted)]"}`}
-          title="Normal view — equal tiles"
+          title="Normal view, equal tiles"
         >
           <LayoutGrid className="w-3.5 h-3.5" /> Normal
         </button>
@@ -32,13 +32,13 @@ export function VideoControls({
           onClick={() => onViewModeChange("cinema")}
           data-testid="view-mode-cinema"
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-l border-[var(--border-strong)] ${isCinema ? "bg-[var(--fg)] text-[var(--bg)]" : "text-[var(--fg-muted)] hover:bg-[var(--bg-muted)]"}`}
-          title="Cinema view — spotlight one speaker"
+          title="Cinema view, spotlight one speaker"
         >
           <Focus className="w-3.5 h-3.5" /> Cinema
         </button>
       </div>
 
-      {/* Spotlight side selector — shown in cinema mode on desktop */}
+      {/* Spotlight side selector, shown in cinema mode on desktop */}
       {isCinema && sides && sides.length > 0 && (
         <div className="hidden md:inline-flex rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] overflow-hidden">
           {sides.map((s, i) => {
@@ -88,19 +88,19 @@ export function VideoControls({
 
 /**
  * Renders video tiles. Two layouts:
- *   - Mobile (< md): Discord-style — mobileSpotlightTile fills, the other is a small PiP bottom-right
+ *   - Mobile (< md): Discord-style, mobileSpotlightTile fills, the other is a small PiP bottom-right
  *   - Desktop (>= md): honors viewMode
  *
  * `tiles`: [{ key, identity, label?, overlay?, videoEl, audioEl, audioMuted, placeholderTitle, placeholderSubtitle, placeholderFooter }]
  * `label` is a plain string used for tooltips (PiP swap button, spotlight picker);
  * `overlay`, if given, is a richer node rendered top-left instead of the plain
  * text badge (WatchRoom uses this for the viewer name/pic/follow chip).
- * `mobileSpotlightIdentity`: identity to spotlight on mobile (defaults to tiles[1] — usually the partner/remote)
+ * `mobileSpotlightIdentity`: identity to spotlight on mobile (defaults to tiles[1], usually the partner/remote)
  */
 export function VideoStage({ tiles, viewMode, spotlightIdentity, onSpotlightChange, mobileSpotlightIdentity, extraTiles }) {
   const isCinema = viewMode === "cinema";
   const spot = tiles.find((t) => t.identity === spotlightIdentity) || tiles[0];
-  // Every non-spotlighted tile stacks as a PiP — with only 2 tiles total this
+  // Every non-spotlighted tile stacks as a PiP, with only 2 tiles total this
   // is exactly one, but a 3-4 person group debate (party-queue, subscriber
   // join) must not silently drop the rest of the room from view.
   const others = tiles.filter((t) => t !== spot);
@@ -114,7 +114,7 @@ export function VideoStage({ tiles, viewMode, spotlightIdentity, onSpotlightChan
 
   const validExtraCount = (extraTiles || []).filter(Boolean).length;
   // A lone tile (e.g. a solo broadcaster's replay once an unfilled open
-  // seat is dropped entirely — see WatchRoom.jsx) fills the whole row
+  // seat is dropped entirely, see WatchRoom.jsx) fills the whole row
   // instead of sitting pinned to a 2-column grid's left half with empty
   // space beside it.
   const normalCols = validExtraCount > 0
@@ -156,7 +156,7 @@ export function VideoStage({ tiles, viewMode, spotlightIdentity, onSpotlightChan
           </div>
         ) : (
           // extraTiles: non-video cards (e.g. ChatRoom's Settings/Invite
-          // shortcuts) sitting in this same grid — Cinema mode never sees
+          // shortcuts) sitting in this same grid, Cinema mode never sees
           // these, it has its own spotlight+PiP layout entirely. Column
           // count grows to fit them in the SAME row as the real tiles (a
           // solo broadcaster's one camera tile + 2 action tiles = 3 columns,
@@ -176,7 +176,7 @@ export function VideoStage({ tiles, viewMode, spotlightIdentity, onSpotlightChan
 }
 
 /** A video-tile-shaped (same aspect-video cell) button for non-video actions
- * dropped into VideoStage's Normal-mode grid — e.g. ChatRoom's Settings/
+ * dropped into VideoStage's Normal-mode grid, e.g. ChatRoom's Settings/
  * Invite shortcuts filling an otherwise-empty seat next to a solo
  * broadcaster's camera. Deliberately styled close to VideoTile's own
  * placeholder look (dark fill, centered content) so it reads as part of
@@ -208,7 +208,7 @@ function VideoTile({ tile, fill, compact }) {
       ) : tile.body && !compact ? (
         // `body`: a fully custom interactive placeholder (e.g. WatchRoom's
         // "join this stream" card for an open seat) instead of the plain
-        // title/subtitle/footer text below — an empty seat is real screen
+        // title/subtitle/footer text below, an empty seat is real screen
         // real estate, not just a status message.
         <div className="absolute inset-0 flex items-center justify-center px-3">{tile.body}</div>
       ) : (
@@ -247,11 +247,11 @@ function VideoTile({ tile, fill, compact }) {
 
 /** Confirmed live: VideoStage renders BOTH the mobile stack and the desktop
  * grid simultaneously (CSS display:none/flex toggles which is visible, they
- * aren't conditionally mounted) — so a shared tile.videoEl gets a MediaMount
+ * aren't conditionally mounted), so a shared tile.videoEl gets a MediaMount
  * in each layout at once. appendChild(el) moves the real DOM node rather
  * than copying it, so whichever mounts last wins; the desktop branch renders
  * after the mobile one in VideoStage's JSX, so it always won, silently
- * relocating the live <video> into the desktop grid's hidden container —
+ * relocating the live <video> into the desktop grid's hidden container,
  * the camera was genuinely live (currentTime advancing) but painting into
  * an invisible element on mobile. Same conflict applies to tile.audioEl.
  * Cloning a fresh element pointed at the same srcObject sidesteps the
@@ -260,12 +260,12 @@ function VideoTile({ tile, fill, compact }) {
  *
  * A callback ref (a plain inline function) was the wrong tool for this,
  * confirmed live as its own separate bug: React treats an inline callback
- * ref as a *new* function every render — it doesn't diff by content — so it
+ * ref as a *new* function every render, it doesn't diff by content, so it
  * detaches and reattaches on literally every re-render of anything in this
  * tree (a 3s poll tick, a button click, another participant's state
  * changing), not just when `el` actually changes. Every one of those
  * rebuilt the clone and called play() from scratch, which a desktop just
- * absorbed invisibly but visibly flickered — and on a slower phone,
+ * absorbed invisibly but visibly flickered, and on a slower phone,
  * eventually never finished the same cycle before the next one started,
  * ending up permanently black. useEffect keyed on [el] only reruns when the
  * source actually changes, matching the (already-correct) pattern
@@ -286,9 +286,9 @@ function MediaMount({ el, className = "" }) {
     // Confirmed live: the autoplay property alone didn't reliably start
     // playback on a freshly created element the way it does on the one
     // LiveKit's own track.attach() builds (which apparently calls .play()
-    // internally) — the clone sat at currentTime 0, paused, despite a valid
+    // internally), the clone sat at currentTime 0, paused, despite a valid
     // srcObject. Explicit call, same as RecordClipModal's camera preview.
-    // Applies to audio clones too — play() is shared on HTMLMediaElement.
+    // Applies to audio clones too, play() is shared on HTMLMediaElement.
     clone.play().catch(() => {});
     return () => { if (container) container.innerHTML = ""; };
   }, [el]);

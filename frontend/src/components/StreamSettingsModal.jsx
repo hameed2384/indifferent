@@ -3,7 +3,7 @@ import { api } from "@/lib/api";
 import { toast } from "sonner";
 import { useModalA11y } from "@/hooks/useModalA11y";
 
-/** Live stream controls for whoever's broadcasting — title/description
+/** Live stream controls for whoever's broadcasting, title/description
  * editing (Go-Live rooms only, see rooms.py:update_room_info's own gating)
  * plus camera/mic device selection (any participant, LiveKit-side, no
  * backend call at all). Two unrelated concerns sharing one modal because
@@ -30,7 +30,7 @@ export default function StreamSettingsModal({
         const devices = await navigator.mediaDevices.enumerateDevices();
         setCameras(devices.filter((d) => d.kind === "videoinput"));
         setMics(devices.filter((d) => d.kind === "audioinput"));
-      } catch { /* permission not granted yet, or unsupported — leave empty */ }
+      } catch { /* permission not granted yet, or unsupported, leave empty */ }
     };
     loadDevices();
     navigator.mediaDevices?.addEventListener?.("devicechange", loadDevices);

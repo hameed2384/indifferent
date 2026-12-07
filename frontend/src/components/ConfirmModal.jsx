@@ -1,6 +1,6 @@
 import { useModalA11y } from "@/hooks/useModalA11y";
 
-/** Generic "are you sure?" dialog — the same fixed-inset `card` pattern
+/** Generic "are you sure?" dialog, the same fixed-inset `card` pattern
  * DeleteClipModal already established, extracted so every irreversible-
  * feeling action (unfriend, kick-vote, ...) gets one instead of firing on
  * a single click. */

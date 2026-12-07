@@ -1,15 +1,15 @@
-"""Stripe — two deliberately separate relationships, never conflated (client
+"""Stripe, two deliberately separate relationships, never conflated (client
 brief #29):
 
 - Membership (£9/mo, site-wide): affects the member's OWN experience of the
-  whole platform — currently just "no ads anywhere," more perks may land
+  whole platform, currently just "no ads anywhere," more perks may land
   later. This is NOT a "subscription" in this codebase's vocabulary, on
-  purpose — that word is reserved for the other one, below, and using it
+  purpose, that word is reserved for the other one, below, and using it
   for both was a real, confusing naming collision (Settings used to title
   this section "Subscription" too).
 - Subscription (£2/mo, per-debater): supports one specific debater and
   unlocks perks tied to THEM specifically (TBD). Free-and-unpaid "follow"
-  is a third, separate relationship again (routers/profiles.py) — just
+  is a third, separate relationship again (routers/profiles.py), just
   more of that debater in your feed, no money, no perks.
 """
 from datetime import datetime, timezone
@@ -39,7 +39,7 @@ def _require_stripe():
 
 @router.post("/payments/checkout/membership")
 async def checkout_membership(user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
-    """£9/mo site-wide membership — removes ads everywhere. Not a
+    """£9/mo site-wide membership, removes ads everywhere. Not a
     "subscription": see this module's docstring for why that word is
     reserved for checkout_debater below."""
     _require_stripe()
@@ -58,7 +58,7 @@ async def checkout_membership(user: User = Depends(get_current_user), _xhr: None
 
 @router.post("/payments/checkout/debater/{debater_user_id}")
 async def checkout_debater(debater_user_id: str, user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
-    """£2/mo subscription to one specific debater — separate product from
+    """£2/mo subscription to one specific debater, separate product from
     the £9/mo site-wide membership above."""
     _require_stripe()
     if not STRIPE_PRICE_ID_DEBATER:
@@ -89,7 +89,7 @@ async def payments_webhook(request: Request):
 
     if event["type"] == "checkout.session.completed":
         # .to_dict(): the installed stripe SDK (15.x) returns a typed Session
-        # object here, not a plain dict — session.get(...) throws
+        # object here, not a plain dict, session.get(...) throws
         # AttributeError ("'get' is a dict method, but a Session is not a
         # dict"). Confirmed live: this crashed every real webhook delivery
         # with a 500 until this fix, so membership/subscription perks never

@@ -1,6 +1,6 @@
 import { FEED_GRID } from "@/lib/layout";
 
-/** Loading placeholders for the two primary feed grids (Watch, Claims) —
+/** Loading placeholders for the two primary feed grids (Watch, Claims),
  * both used to pop content in against a bare "Loading…" line with nothing
  * to anchor to. Shapes roughly match DebateCard/ClaimCard's own layout so
  * the swap-in doesn't visibly reflow. */
@@ -43,7 +43,7 @@ export function SkeletonGrid({ Skeleton, count = 8 }) {
 }
 
 /** Avatar + name row placeholder for list-shaped views (Friends, Admin's
- * user table) — the other common loading shape besides a card grid. */
+ * user table), the other common loading shape besides a card grid. */
 export function RowSkeleton() {
   return (
     <div className="flex items-center gap-3 py-1.5 animate-pulse" aria-hidden="true">

@@ -48,10 +48,10 @@ function destinationFor(n, myUserId) {
   }
 }
 
-/** In-app notification center — the pull-back loop the app otherwise has
+/** In-app notification center, the pull-back loop the app otherwise has
  * none of (no email, no push). Polls the same way SideNav's friend-request
  * badge already does; opening the panel marks everything read (no
- * per-item read state yet — the simplest version of "I've seen this"). */
+ * per-item read state yet, the simplest version of "I've seen this"). */
 export default function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);

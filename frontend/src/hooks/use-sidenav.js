@@ -4,8 +4,8 @@ const STORAGE_KEY = "indifferent-sidenav-collapsed";
 
 /** Shared by every page that renders SideNav (Watch, Claims). One hamburger
  * button, two different meanings depending on viewport: on desktop it
- * toggles the persisted icon-rail/full-rail width; on mobile — where the
- * rail isn't shown at all normally — it opens a slide-in drawer instead.
+ * toggles the persisted icon-rail/full-rail width; on mobile, where the
+ * rail isn't shown at all normally, it opens a slide-in drawer instead.
  * Routed by an actual viewport check at click-time rather than two separate
  * buttons, since there's only ever one hamburger in the header. */
 export function useSideNavToggle() {

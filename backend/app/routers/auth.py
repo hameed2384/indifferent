@@ -35,7 +35,7 @@ class GoogleAuthCallback(BaseModel):
     redirect_uri: Optional[str] = None
     # A referrer's handle or user_id, captured from ?ref= on first landing
     # (see App.js) and stashed client-side until sign-in actually completes.
-    # Only ever applied on a brand-new account below — a returning user
+    # Only ever applied on a brand-new account below, a returning user
     # logging in again can't retroactively credit someone.
     referred_by: Optional[str] = None
     # Landing channel (instagram, youtube, google...), see visit_source.py.
@@ -46,7 +46,7 @@ class GoogleAuthCallback(BaseModel):
 @router.post("/auth/google/callback")
 async def google_callback(payload: GoogleAuthCallback, response: Response):
     """Exchange a Google OAuth authorization code for the user's profile, then
-    start our own first-party session (cookie) — replaces the old Emergent-
+    start our own first-party session (cookie), replaces the old Emergent-
     managed auth proxy with a direct Google OAuth flow."""
     if not (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET):
         raise HTTPException(status_code=503, detail="Google sign-in not configured")
@@ -81,7 +81,7 @@ async def google_callback(payload: GoogleAuthCallback, response: Response):
         user_id = existing["user_id"]
         update_fields = {"name": data.get("name", "")}
         # Once someone's uploaded their own photo, stop overwriting it with
-        # Google's on every future login — otherwise a custom picture would
+        # Google's on every future login, otherwise a custom picture would
         # silently revert the next time they sign in.
         if not existing.get("picture_is_custom"):
             update_fields["picture"] = data.get("picture")
@@ -131,7 +131,7 @@ async def google_callback(payload: GoogleAuthCallback, response: Response):
 
 @router.get("/auth/me")
 async def auth_me_ep(user: User = Depends(get_current_user)):
-    # is_admin deliberately isn't a User model field — this is the one place
+    # is_admin deliberately isn't a User model field, this is the one place
     # it's computed and returned, purely so the frontend can show/hide the
     # admin nav link for the CURRENT viewer. Adding it to the shared User
     # model would risk it leaking (even if unset/False) into every other
@@ -145,7 +145,7 @@ async def auth_logout(
     session_token: Optional[str] = Cookie(None),
     authorization: Optional[str] = Header(None),
 ):
-    # Revoke every token the caller presented — the cookie AND the Bearer
+    # Revoke every token the caller presented, the cookie AND the Bearer
     # fallback (Safari/iOS ITP, see lib/api.js). Previously only the cookie was
     # read, so a Bearer-only session stayed valid server-side after logout.
     tokens = {session_token} if session_token else set()

@@ -1,5 +1,5 @@
 /** Renders the FULL branching rebuttal tree from a flat node list (see
- * backend GET /clips/:id/tree) as an indented, collapsible outline — the
+ * backend GET /clips/:id/tree) as an indented, collapsible outline, the
  * lineage was previously only visible one level at a time, by clicking
  * into each reply individually. Deliberately a simple indent tree, not an
  * SVG/canvas diagram: legible at any depth, no new rendering dependency,

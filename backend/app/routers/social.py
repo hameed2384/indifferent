@@ -1,9 +1,9 @@
-"""Marketing/social draft tooling — admin-only (deps.require_admin), its
+"""Marketing/social draft tooling, admin-only (deps.require_admin), its
 own router since "help the admin post to Instagram" is a distinct surface
 from user management (admin.py) or trust & safety (reports.py, verify.py).
 
 Deliberately draft-only: this picks a debate and writes copy for a human
-to review and post by hand. It does NOT call any social platform's API —
+to review and post by hand. It does NOT call any social platform's API,
 that's blocked on the user setting up a real Meta Business Manager +
 Instagram Professional account + Developer App (see the plan this came
 from). Once that exists, a posting endpoint can reuse exactly the
@@ -56,14 +56,14 @@ async def _pick_candidate(since_iso: Optional[str]) -> Optional[dict]:
     rooms.sort(key=score, reverse=True)
     best = rooms[0]
     if score(best) <= 0:
-        return None  # nothing with any real engagement — don't manufacture a "best" out of silence
+        return None  # nothing with any real engagement, don't manufacture a "best" out of silence
     return best
 
 
 @router.get("/admin/social/draft-of-the-week")
 async def draft_of_the_week(_admin: User = Depends(require_admin)):
     """Picks the most-engaged public, ended debate from the last 7 days
-    (falls back to "ever" if nothing qualifies in that window — this app
+    (falls back to "ever" if nothing qualifies in that window, this app
     has very little real content yet, so an empty week shouldn't mean an
     empty draft tool) and writes an Instagram-ready caption for it."""
     since = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
@@ -93,7 +93,7 @@ async def draft_of_the_week(_admin: User = Depends(require_admin)):
         "votes_b": vote_b,
     })
     is_fallback = ai is None
-    caption = ai["caption"] if ai else f'"{title}" — {side_a} vs {side_b}. Watch the full debate on indifferent.'
+    caption = ai["caption"] if ai else f'"{title}", {side_a} vs {side_b}. Watch the full debate on indifferent.'
     hashtags = ai["hashtags"] if ai else ["debate", "indifferent", "changemymind"]
 
     return {

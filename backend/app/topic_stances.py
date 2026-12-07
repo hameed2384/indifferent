@@ -1,7 +1,7 @@
-"""Shared write path for models.TopicStance — used by onboarding's tag-driven
+"""Shared write path for models.TopicStance, used by onboarding's tag-driven
 quiz (the authoritative, one-shot self-report) and, generalized to any
 category, by post-debate agree/disagree reasoning (client brief #18). Also
-the shared read path for matchmaking's per-tag opposition scoring — both
+the shared read path for matchmaking's per-tag opposition scoring, both
 match.py (queue matching) and private.py (go_public) need "does this pair
 share a tag, and how opposed are they on it," so it lives here rather than
 being duplicated in each router."""
@@ -15,7 +15,7 @@ async def upsert_topic_stance(
     user_id: str, topic: str, category: str, position: float,
     summary: str = "", tags: Optional[List[str]] = None, *, blend: bool = False,
 ):
-    """blend=False (onboarding) sets the position outright — that's the user's
+    """blend=False (onboarding) sets the position outright, that's the user's
     own stated stance, an authority no downstream signal should dilute.
     blend=True (debate outcomes / agree-disagree reasoning) folds the new
     signal into a running average instead, so any single post-debate signal
@@ -40,7 +40,7 @@ async def upsert_topic_stance(
         upsert=True,
     )
     # Append-only log purely so a later read can answer "how has this moved
-    # over time" — topic_stances itself only ever holds the current blended
+    # over time", topic_stances itself only ever holds the current blended
     # value, with no memory of where it started. Written on every call
     # (including the very first, blend=False one) so that first entry is the
     # baseline everything else measures against.
@@ -52,7 +52,7 @@ async def upsert_topic_stance(
 async def get_tag_positions(user_id: str, tags: List[str]) -> Dict[str, dict]:
     """This user's TopicStance rows for the given tags -> {tag: {"position", "summary"}}.
     A tag the user has no row for yet (chosen at onboarding but somehow never
-    persisted) is simply absent from the result — callers treat that the same
+    persisted) is simply absent from the result, callers treat that the same
     as "no overlap" rather than guessing a position."""
     if not tags:
         return {}
@@ -62,7 +62,7 @@ async def get_tag_positions(user_id: str, tags: List[str]) -> Dict[str, dict]:
 
 def shared_tag_opposition(a: Dict[str, dict], b: Dict[str, dict]) -> Optional[Tuple[str, float]]:
     """(best_tag, opposition) for the single most-opposing tag two people
-    actually SHARE, or None if they have no tag in common at all — a debate
+    actually SHARE, or None if they have no tag in common at all, a debate
     needs a shared topic, so no-overlap is a real "can't match" signal, not
     just a low score."""
     shared = set(a) & set(b)

@@ -1,4 +1,4 @@
-"""LLM integration via Groq (fast, generous free tier, no credit card —
+"""LLM integration via Groq (fast, generous free tier, no credit card,
 replaces an earlier direct Gemini integration that kept 503ing "high
 demand" on a newly-launched free-tier Flash model). All AI features
 (stance analysis, topic generation, the debate coach, and the
@@ -33,15 +33,26 @@ def _get_client() -> Optional["AsyncGroq"]:
     return _client
 
 
+def _no_long_dashes(value):
+    """House style: no em dashes anywhere on the site, AI text included."""
+    if isinstance(value, str):
+        return value.replace(" — ", ", ").replace("—", ", ")
+    if isinstance(value, list):
+        return [_no_long_dashes(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _no_long_dashes(v) for k, v in value.items()}
+    return value
+
+
 async def call_llm_json(system_message: str, prompt: str, session_id: Optional[str] = None) -> Optional[dict]:
     """Ask the model for a JSON response via response_format={"type":
-    "json_object"} — Groq requires the word "JSON" to appear somewhere in
+    "json_object"}, Groq requires the word "JSON" to appear somewhere in
     the messages for this mode, which every system prompt in this file
     already satisfies ("Return ONLY valid JSON..."). Returns None on any
-    failure (unconfigured, network, non-JSON reply) — callers decide their
+    failure (unconfigured, network, non-JSON reply), callers decide their
     own fallback.
 
-    Retries twice with a short backoff before giving up — kept from the
+    Retries twice with a short backoff before giving up, kept from the
     earlier Gemini integration's defensive shape, since any hosted
     free-tier model can have a transient bad moment.
     """
@@ -60,7 +71,7 @@ async def call_llm_json(system_message: str, prompt: str, session_id: Optional[s
                 ],
                 response_format={"type": "json_object"},
             )
-            return json.loads(response.choices[0].message.content)
+            return _no_long_dashes(json.loads(response.choices[0].message.content))
         except Exception as e:
             last_error = e
             if attempt < 2:
@@ -79,7 +90,7 @@ VOTE_REASONING_SYSTEM = (
 
 
 async def analyze_vote_reasoning(topic: str, side_a_label: str, side_b_label: str, reasoning: str) -> Optional[dict]:
-    """Client brief #18 — a viewer's agree/disagree reasoning refines their own
+    """Client brief #18, a viewer's agree/disagree reasoning refines their own
     topic_stances position. Returns None (caller falls back to a flat
     directional nudge) if there's no reasoning text or the model is unavailable."""
     if not reasoning or not reasoning.strip():
@@ -90,7 +101,7 @@ async def analyze_vote_reasoning(topic: str, side_a_label: str, side_b_label: st
 
 async def generate_topics(tag: str, a: dict, b: dict) -> List[str]:
     """Ask the model for 3 debate prompts specific to one shared interest tag.
-    a, b: {"position": float, "summary": str} — each side's TopicStance for `tag`."""
+    a, b: {"position": float, "summary": str}, each side's TopicStance for `tag`."""
     prompt = (
         f"Two people are about to have a civil debate about {tag}. "
         f"Person A's stance: {a.get('summary') or 'no summary available'} (position {a.get('position', 0)} on a -10..10 scale). "
@@ -105,7 +116,7 @@ async def generate_topics(tag: str, a: dict, b: dict) -> List[str]:
         session_id=f"topics-{uuid.uuid4().hex[:8]}",
     )
     if data is None:
-        # Can't be politics-flavored by default any more — tag is arbitrary now,
+        # Can't be politics-flavored by default any more, tag is arbitrary now,
         # so the fallback has to genuinely reference it rather than fall back to
         # a fixed political list.
         return [
@@ -121,28 +132,28 @@ TAG_QUESTIONS_SYSTEM = (
     "statements to help profile someone's views within specific interest areas, for "
     "a debate-matching app. For EACH tag given, write 3-4 short, opinionated, "
     "one-sentence statements a fan/follower of that area would have a real, "
-    "debatable opinion on — not trivia or factual questions. "
+    "debatable opinion on, not trivia or factual questions. "
     "Return ONLY valid JSON matching this schema exactly:\n"
     '{"questions": [{"tag": "<one of the given tags, verbatim>", "text": "<statement>", "invert": <true|false>}, ...]}\n'
     "invert=true means agreeing with the statement counts as the NEGATIVE end of "
     "that tag's opinion spectrum, invert=false means agreeing counts as the "
-    "POSITIVE end — vary this across each tag's own statements so the mapping "
+    "POSITIVE end, vary this across each tag's own statements so the mapping "
     "isn't all one direction. No prose outside JSON. No markdown fences."
 )
 
 
 async def generate_tag_questions(tags: List[str]) -> List[dict]:
     """Ask the model for up to ~10 Likert statements spread across the given
-    tags. Returns [] on any failure — caller (onboarding.py) owns the
+    tags. Returns [] on any failure, caller (onboarding.py) owns the
     fallback bank, same convention as every other function in this file."""
     prompt = f"Tags: {tags}. Generate up to 10 total Likert statements across these tags, split roughly evenly."
     data = await call_llm_json(TAG_QUESTIONS_SYSTEM, prompt, session_id=f"tagq-{uuid.uuid4().hex[:8]}")
     if data is None:
         return []
-    # Case-insensitive match, snapped back to OUR requested casing — a custom
+    # Case-insensitive match, snapped back to OUR requested casing, a custom
     # tag (typed via onboarding's "Other") isn't guaranteed to come back
     # byte-identical (observed live with the earlier Gemini integration: it
-    # re-cased a lowercase custom tag in its own reply — kept defensive here
+    # re-cased a lowercase custom tag in its own reply, kept defensive here
     # regardless of provider). Matching case-sensitively silently dropped
     # every question for that tag, which reads identically to "the call
     # failed" even though it actually succeeded.
@@ -152,7 +163,7 @@ async def generate_tag_questions(tags: List[str]) -> List[dict]:
         raw_tag = str(q.get("tag", "")).strip()
         tag = requested_by_lower.get(raw_tag.lower())
         if tag is None:
-            continue  # model hallucinated a tag we didn't ask for — drop it, don't trust it
+            continue  # model hallucinated a tag we didn't ask for, drop it, don't trust it
         out.append({"id": f"ai{i}", "tag": tag, "text": str(q.get("text", ""))[:200], "invert": bool(q.get("invert", False))})
     return out[:10]
 
@@ -163,7 +174,7 @@ TAG_STANCE_SYSTEM = (
     "summary. Return ONLY valid JSON matching this schema exactly:\n"
     '{"<tag>": {"position": <number -10 to 10>, "summary": "<1 short sentence>", '
     '"tags": ["<2-4 short sub-topic labels>"]}, ...}\n'
-    "Only include a tag if the text actually gives you something to go on for it — "
+    "Only include a tag if the text actually gives you something to go on for it, "
     "omit tags you can't infer anything about. position is just a self-consistent "
     "spectrum for that tag (no fixed meaning outside Politics) reflecting how "
     "strongly, and in which direction, they lean based on what they wrote. "
@@ -174,7 +185,7 @@ TAG_STANCE_SYSTEM = (
 async def analyze_free_text_for_tags(text: str, tags: List[str]) -> dict:
     """-> {tag: {"position": float, "summary": str, "tags": [str]}} for whichever
     of `tags` the free text actually said something about. {} if no text or
-    the model is unavailable — caller blends 100% quiz-derived position for
+    the model is unavailable, caller blends 100% quiz-derived position for
     any tag missing here."""
     if not text or not text.strip():
         return {}
@@ -198,8 +209,8 @@ async def analyze_free_text_for_tags(text: str, tags: List[str]) -> dict:
 SOCIAL_CAPTION_SYSTEM = (
     "You write Instagram captions for 'indifferent', an app that matches people with "
     "opposing views for live video debates. The voice is confident, a little provocative, "
-    "never cringe or corporate — more 'come watch two people actually disagree' than "
-    "'join our amazing community'. Never claim a side won or that anyone was proven wrong — "
+    "never cringe or corporate, more 'come watch two people actually disagree' than "
+    "'join our amazing community'. Never claim a side won or that anyone was proven wrong, "
     "describe what was debated and what happened (votes, minds changed), not who was right. "
     'Return ONLY valid JSON: {"caption": "<2-4 sentences, no hashtags inline>", '
     '"hashtags": ["<5-8 short tags, no # symbol>"]}. No prose outside JSON, no markdown fences.'
@@ -207,7 +218,7 @@ SOCIAL_CAPTION_SYSTEM = (
 
 
 async def generate_social_caption(debate: dict) -> Optional[dict]:
-    """Drafts an Instagram caption for one real, already-ended debate — the
+    """Drafts an Instagram caption for one real, already-ended debate, the
     admin "Marketing" draft tool picks which debate, this just writes the
     copy. Returns None on any failure; caller falls back to a plain
     templated caption so the draft tool never comes back empty-handed."""

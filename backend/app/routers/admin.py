@@ -1,4 +1,4 @@
-"""User management for the admin portal (/admin) — search/list, flag,
+"""User management for the admin portal (/admin), search/list, flag,
 delete. Everything here is admin-only (deps.require_admin). Kept as its
 own router, separate from reports.py/verify.py, since "manage users" is
 its own growing surface, not a natural extension of either.
@@ -58,7 +58,7 @@ class FlagRequest(BaseModel):
 
 @router.post("/admin/users/{user_id}/flag")
 async def flag_user(user_id: str, payload: FlagRequest, admin: User = Depends(require_admin), _xhr: None = Depends(require_xhr)):
-    """A lightweight moderation marker, distinct from the reports queue —
+    """A lightweight moderation marker, distinct from the reports queue,
     admin-only visibility, no automatic enforcement anywhere (matchmaking,
     go-live, etc. don't check this). A deliberate scope limit: turning a
     flag into an actual suspension/ban is a bigger decision (what does it
@@ -81,7 +81,7 @@ async def flag_user(user_id: str, payload: FlagRequest, admin: User = Depends(re
 
 @router.delete("/admin/users/{user_id}")
 async def delete_user(user_id: str, admin: User = Depends(require_admin), _xhr: None = Depends(require_xhr)):
-    """Deletes the account — see app/accounts.py for exactly what goes
+    """Deletes the account, see app/accounts.py for exactly what goes
     (identity data and personal media) and what's kept but detached
     (shared debate history)."""
     target = await db.users.find_one({"user_id": user_id}, {"_id": 0, "email": 1})
@@ -95,7 +95,7 @@ async def delete_user(user_id: str, admin: User = Depends(require_admin), _xhr: 
 
 @router.delete("/admin/clips/{clip_id}")
 async def remove_clip(clip_id: str, _admin: User = Depends(require_admin), _xhr: None = Depends(require_xhr)):
-    """Moderator removal of a claim AND its whole reply subtree — unlike the
+    """Moderator removal of a claim AND its whole reply subtree, unlike the
     uploader's own delete (clips.py delete_clip), which tombstones anything
     with replies to keep other users' rebuttals reachable. For abusive or
     junk content the thread under it goes too: replies to something removed

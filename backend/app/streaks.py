@@ -1,10 +1,10 @@
-"""Debate streak — consecutive days with at least one completed debate,
+"""Debate streak, consecutive days with at least one completed debate,
 bumped from the same place debates/minds_changed already get incremented
 (routers/rooms.py submit_feedback), so "counts as a debate" means exactly
 one thing everywhere in the app rather than two slightly different rules.
 
 One streak-freeze per rolling 30 days (Duolingo's "Streak Freeze" is the
-precedent — see the small-features proposal this came from): miss exactly
+precedent, see the small-features proposal this came from): miss exactly
 one day and the streak survives once; miss two or more in a row, or a
 freeze was already spent in the last 30 days, and it resets to 1.
 """
@@ -28,13 +28,13 @@ async def bump_streak(user_id: str):
 
     update = {"streak_last_date": today.isoformat()}
     if last == today:
-        return  # already counted today — a second debate today isn't a second day
+        return  # already counted today, a second debate today isn't a second day
     elif last == today - timedelta(days=1):
         update["streak_count"] = count + 1
     elif last == today - timedelta(days=2) and (freeze_used is None or (today - freeze_used).days >= FREEZE_COOLDOWN_DAYS):
         update["streak_count"] = count + 1  # one skipped day, forgiven
         update["streak_freeze_used_at"] = today.isoformat()
     else:
-        update["streak_count"] = 1  # gap too big (or freeze already spent recently) — restart
+        update["streak_count"] = 1  # gap too big (or freeze already spent recently), restart
 
     await db.users.update_one({"user_id": user_id}, {"$set": update})

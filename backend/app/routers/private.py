@@ -1,7 +1,7 @@
-"""Private friend-to-friend chat + call (client brief #14) — deliberately its
+"""Private friend-to-friend chat + call (client brief #14), deliberately its
 OWN router, its OWN collections, and its OWN LiveKit room namespace. This
 file never imports hubs.py (the debate coach / topic-drift watcher) and has
-no code path into Gemini — that's the actual "AI-blind" guarantee: it's
+no code path into Gemini, that's the actual "AI-blind" guarantee: it's
 structural (this file simply contains no AI call site), not a config flag
 someone could flip by mistake. The one AI call in here (generate_topics, in
 go_public below) only ever sees each side's already-public per-tag
@@ -9,7 +9,7 @@ TopicStance data, never anything from private_messages or the private call
 itself.
 
 Friends-only, checked against the same `friendships` collection
-routers/friends.py uses — no separate relationship concept for this.
+routers/friends.py uses, no separate relationship concept for this.
 """
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -88,7 +88,7 @@ def _mint_private_call_token(identity: str, name: str, call_room: str) -> str:
 @router.post("/private/calls/{friend_id}/token")
 async def private_call_token(friend_id: str, user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
     """A LiveKit room namespace ('private_<pair>') entirely separate from any
-    public debate room — no shared code path with routers/livekit.py."""
+    public debate room, no shared code path with routers/livekit.py."""
     await _require_friends(user.user_id, friend_id)
     if not (LIVEKIT_URL and LIVEKIT_API_KEY and LIVEKIT_API_SECRET):
         raise HTTPException(status_code=503, detail="Calling isn't configured yet")
@@ -101,7 +101,7 @@ async def private_call_token(friend_id: str, user: User = Depends(get_current_us
 async def go_public(friend_id: str, user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
     """Either friend can turn the call into a normal public debate. This
     literally creates a normal rooms doc and hands off to the EXISTING
-    /rooms/{id}/publish dual-consent flow from that point on — creating it
+    /rooms/{id}/publish dual-consent flow from that point on, creating it
     does not itself make anything public; both sides still separately opt in
     once they're in the room, same as any matched debate."""
     await _require_friends(user.user_id, friend_id)

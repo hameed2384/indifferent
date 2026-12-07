@@ -6,7 +6,7 @@ import { getSource } from "@/lib/referral";
 import { saveGuestToken } from "@/lib/guest";
 import { dailyIndex } from "@/lib/daily";
 
-/** "Today's motion" — one curated motion a day, two buttons straight into a
+/** "Today's motion", one curated motion a day, two buttons straight into a
  * sparring round. Works signed in or not (a signed-in user's round is
  * claimed into their account when the Spar page opens). */
 export default function DailyMotion() {

@@ -29,7 +29,7 @@ export default function DeleteClipModal({ clip, onClose, onDeleted }) {
         <h2 className="font-heading text-2xl font-semibold mt-2">Are you sure?</h2>
         <p className="mt-2 text-sm text-[var(--fg-muted)]">
           {hasReplies
-            ? "This clip has replies, so its place in the tree stays — but the video and caption are permanently removed and can't be undone."
+            ? "This clip has replies, so its place in the tree stays, but the video and caption are permanently removed and can't be undone."
             : "This permanently removes the video and caption. This can't be undone."}
         </p>
         <div className="mt-6 flex flex-wrap justify-end gap-2">

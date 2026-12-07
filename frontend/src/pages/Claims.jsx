@@ -131,7 +131,7 @@ export default function Claims() {
 
       <div className="flex items-start">
         {/* self-stretch: see Watch.jsx's identical wrapper for why this is
-            needed — without it, position:sticky has no room to travel and
+            needed, without it, position:sticky has no room to travel and
             the sidebar just scrolls off with the page instead of sticking. */}
         <div className="hidden md:block self-stretch">
           <SideNav collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} />
@@ -150,7 +150,7 @@ export default function Claims() {
             <div className="card p-10 text-center">
               <div className="eyebrow">Nothing here yet</div>
               <div className="font-heading text-xl sm:text-2xl mt-2">Be the first to say something worth arguing with.</div>
-              <p className="mt-2 text-sm text-[var(--fg-muted)]">State a claim on video — anyone can push back with a video of their own.</p>
+              <p className="mt-2 text-sm text-[var(--fg-muted)]">State a claim on video, anyone can push back with a video of their own.</p>
             </div>
           )}
 

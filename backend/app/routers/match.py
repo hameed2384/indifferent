@@ -21,7 +21,7 @@ MIN_OPPOSITION = 3.0
 
 def _avg_tag_positions(members: list) -> dict:
     """Average position per tag across a party's tag_positions dicts, keeping
-    only tags EVERY member actually has — a party can only advertise a tag
+    only tags EVERY member actually has, a party can only advertise a tag
     into the queue if all of them share it, same "shared topic" requirement
     matching enforces everywhere else."""
     if not members:
@@ -59,7 +59,7 @@ async def _create_room(*, caller_id: str, user_a: str, extra_a: list, user_b: st
         "status": "active",
     })
     # The caller gets the match synchronously in this response and never
-    # polls — only every OTHER founding member needs a "pending_room" record
+    # polls, only every OTHER founding member needs a "pending_room" record
     # to pick up on their next /match/poll.
     now = datetime.now(timezone.utc).isoformat()
     for uid in founding:
@@ -79,7 +79,7 @@ async def enqueue(user: User = Depends(get_current_user), _xhr: None = Depends(r
         raise HTTPException(status_code=400, detail="ID verification required")
     if not user.interest_tags:
         # onboarded and interest_tags are only ever set together, in the same
-        # update_one call in onboarding.py's submit_onboarding — a real user
+        # update_one call in onboarding.py's submit_onboarding, a real user
         # can't reach this through the app's own UI (including an already-
         # onboarded pre-redesign account: onboarded=True but interest_tags
         # empty, caught here with a clear message rather than however far
@@ -90,7 +90,7 @@ async def enqueue(user: User = Depends(get_current_user), _xhr: None = Depends(r
 
     # Look for the best opposition already in the solo queue. Candidates are
     # claimed atomically (find_one_and_delete) in best-first order, *before*
-    # the slow generate_topics round-trip — not read-then-later-delete, which
+    # the slow generate_topics round-trip, not read-then-later-delete, which
     # left a wide window where two concurrent callers could both pick the
     # same candidate, both synchronously return "matched" with two different
     # rooms, and leave the candidate's own poll only ever pointing at one of
@@ -115,7 +115,7 @@ async def enqueue(user: User = Depends(get_current_user), _xhr: None = Depends(r
         )
         return {"matched": True, "room_id": room_id, "opposition_score": claimed_score, "topics": topics, "category": claimed_tag}
 
-    # No solo candidate — see if a party is waiting for exactly this: a single
+    # No solo candidate, see if a party is waiting for exactly this: a single
     # opponent (client brief #13: "matched against a party-of-2 if available,
     # else matched down to a single opponent" applies symmetrically either
     # direction reaches the queues in). Same atomic-claim-before-generate_topics
@@ -141,7 +141,7 @@ async def enqueue(user: User = Depends(get_current_user), _xhr: None = Depends(r
         )
         return {"matched": True, "room_id": room_id, "opposition_score": claimed_party_score, "topics": topics, "category": claimed_party_tag}
 
-    # Nobody available — enqueue self
+    # Nobody available, enqueue self
     await db.match_queue.update_one(
         {"user_id": user.user_id},
         {"$set": {
@@ -185,7 +185,7 @@ async def enqueue_party(payload: PartyEnqueueRequest, user: User = Depends(get_c
     my_avg = _avg_tag_positions([my_positions, friend_positions])
 
     # 1) an opposing party already waiting? Claim atomically (find_one_and_delete)
-    # before generate_topics, same reasoning as enqueue() above — otherwise two
+    # before generate_topics, same reasoning as enqueue() above, otherwise two
     # parties can each be matched against the same third party concurrently.
     parties = await db.party_match_queue.find({}, {"_id": 0}).to_list(50)
     eligible_parties = [p for p in parties if not (set(p["user_ids"]) & set(my_party))]
@@ -230,7 +230,7 @@ async def enqueue_party(payload: PartyEnqueueRequest, user: User = Depends(get_c
         )
         return {"matched": True, "room_id": room_id, "opposition_score": claimed_solo_score, "topics": topics, "category": claimed_solo_tag}
 
-    # 3) nobody available — enqueue the party
+    # 3) nobody available, enqueue the party
     await db.party_match_queue.insert_one({
         "party_id": f"party_{uuid.uuid4().hex[:12]}",
         "user_ids": my_party,

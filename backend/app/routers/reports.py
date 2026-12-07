@@ -1,6 +1,6 @@
-"""User-submitted reports on content or people — the only trust & safety
+"""User-submitted reports on content or people, the only trust & safety
 surface in the app. Create is open to any signed-in user; list/resolve are
-admin-only (see deps.require_admin) — the minimal moderation queue that
+admin-only (see deps.require_admin), the minimal moderation queue that
 was deliberately deferred when reporting was first added.
 """
 import uuid

@@ -17,7 +17,7 @@ import InviteFriendsModal from "@/components/InviteFriendsModal";
 import { useModalA11y } from "@/hooks/useModalA11y";
 
 // object-fit: cover equivalent for drawing a <video> frame into a canvas
-// rect — crops to fill rather than squishing the aspect ratio.
+// rect, crops to fill rather than squishing the aspect ratio.
 function drawVideoCover(ctx, video, x, y, w, h) {
   const vw = video.videoWidth, vh = video.videoHeight;
   if (!vw || !vh) return;
@@ -84,11 +84,11 @@ export default function ChatRoom() {
   const [kicking, setKicking] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
-  // Live viewer-facing stats — piggybacks on pollViewerChat below (same
+  // Live viewer-facing stats, piggybacks on pollViewerChat below (same
   // public poll WatchRoom uses), so a debater gets a passive read on how
   // their own stream is landing without a separate request.
   const [liveStats, setLiveStats] = useState({ spectator_count: 0, likes: 0, dislikes: 0 });
-  // Unread indicators (a boolean per tab, not a count — one red dot no
+  // Unread indicators (a boolean per tab, not a count, one red dot no
   // matter how many messages piled up while you weren't looking).
   const [unreadDebater, setUnreadDebater] = useState(false);
   const [unreadViewer, setUnreadViewer] = useState(false);
@@ -98,7 +98,7 @@ export default function ChatRoom() {
   const startedAtRef = useRef(Date.now());
   const messagesEndRef = useRef(null);
   // pollOnce/pollViewerChat run inside a setInterval set up once per effect
-  // (deps deliberately don't include sidebarOpen/chatOpen/chatTab — the
+  // (deps deliberately don't include sidebarOpen/chatOpen/chatTab, the
   // interval shouldn't restart every time the user switches tabs), so they'd
   // otherwise close over stale versions of those three forever. Refs instead
   // of dependencies: read the live value without restarting the poll.
@@ -107,7 +107,7 @@ export default function ChatRoom() {
   useEffect(() => { chatVisibleRef.current = sidebarOpen || chatOpen; }, [sidebarOpen, chatOpen]);
   useEffect(() => { chatTabRef.current = chatTab; }, [chatTab]);
   // Whichever tab is actually on screen right now counts as read, the
-  // instant it becomes the visible one — covers switching tabs, expanding
+  // instant it becomes the visible one, covers switching tabs, expanding
   // the sidebar, and opening the mobile drawer, all in one place instead of
   // duplicating the clear in every place chatTab/sidebarOpen/chatOpen changes.
   useEffect(() => {
@@ -117,7 +117,7 @@ export default function ChatRoom() {
   }, [sidebarOpen, chatOpen, chatTab]);
 
   // Initial fetch: a real failure here means the room genuinely isn't
-  // accessible (not a participant, doesn't exist) — leaving is correct.
+  // accessible (not a participant, doesn't exist), leaving is correct.
   const loadRoom = () => api.get(`/rooms/${roomId}`).then(({ data }) => setRoom(data)).catch(() => {
     toast.error("Room not accessible"); navigate("/");
   });
@@ -125,11 +125,11 @@ export default function ChatRoom() {
   useEffect(() => { loadRoom(); }, [roomId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Roster/governance can change without a chat message ever being sent (a
-  // join request gets approved, a kick vote lands) — poll the room doc
+  // join request gets approved, a kick vote lands), poll the room doc
   // itself on its own cadence, separate from the chat/coach poll below.
   // This must NOT navigate away on failure like the initial loadRoom does:
   // it was previously reusing loadRoom directly, so a single transient
-  // network blip mid-debate — a cold start, a momentary 5xx — would boot a
+  // network blip mid-debate, a cold start, a momentary 5xx, would boot a
   // participant out of their own live debate. A poll miss here just skips
   // this cycle; the next tick tries again.
   const pollRoom = () => api.get(`/rooms/${roomId}`).then(({ data }) => setRoom(data)).catch(() => {});
@@ -149,17 +149,17 @@ export default function ChatRoom() {
   }, []);
 
   // Free-tier self-recording: no LiveKit Egress (real per-minute cost), no
-  // server-side compositing — each participant's own browser records ITS
+  // server-side compositing, each participant's own browser records ITS
   // OWN local camera+mic in ~15s chunks and uploads them progressively
   // (see rooms.py upload_recording_chunk's docstring for the full
   // reasoning). Runs for a solo Go-Live broadcaster too, not just once a
-  // co-debater is present — Go-Live content deserves a replay on its own,
+  // co-debater is present, Go-Live content deserves a replay on its own,
   // and requiring a second debater meant a stream that never got an
   // opponent had literally zero recorded video, ever (confirmed live: an
   // ended, never-filled Go-Live room's replay was just silent placeholder
   // tiles, nothing to play back).
   const chunkSeqRef = useRef(0);
-  // Shown in the header while this browser is recording — people must know
+  // Shown in the header while this browser is recording, people must know
   // they're being recorded (see Terms/Privacy).
   const [recording, setRecording] = useState(false);
   useEffect(() => {
@@ -177,14 +177,14 @@ export default function ChatRoom() {
         audioBitsPerSecond: 64_000,
       });
     } catch {
-      return; // a device/codec that can't record just skips recording — never blocks the debate itself
+      return; // a device/codec that can't record just skips recording, never blocks the debate itself
     }
     recorder.ondataavailable = (e) => {
       if (!e.data || e.data.size === 0) return;
       const form = new FormData();
       form.append("seq", String(chunkSeqRef.current++));
       form.append("video", e.data, "chunk.webm");
-      api.post(`/rooms/${roomId}/recording-chunk`, form).catch(() => { /* best-effort — a dropped chunk is a gap in playback later, not a failed debate */ });
+      api.post(`/rooms/${roomId}/recording-chunk`, form).catch(() => { /* best-effort, a dropped chunk is a gap in playback later, not a failed debate */ });
     };
     recorder.start(15000);
     setRecording(true);
@@ -195,7 +195,7 @@ export default function ChatRoom() {
   // otherwise show a flat category-color gradient. No server-side
   // compositing exists (see recording-chunk above) to pull a frame from
   // after the fact, so this grabs one client-side, once, a bit into the
-  // debate — enough time for both feeds to be showing a real picture
+  // debate, enough time for both feeds to be showing a real picture
   // rather than a black connecting frame. Both sides may attempt this; the
   // backend (POST /rooms/:id/thumbnail) is a first-write-wins no-op if a
   // thumbnail already exists, so no coordination is needed here.
@@ -206,7 +206,7 @@ export default function ChatRoom() {
     const timer = setTimeout(() => {
       if (thumbnailCapturedRef.current) return;
       const local = lk.localVideoEl;
-      if (!local || local.readyState < 2) return; // no real frame decoded yet — skip this attempt, effect deps will retry on the next status/participant change
+      if (!local || local.readyState < 2) return; // no real frame decoded yet, skip this attempt, effect deps will retry on the next status/participant change
       const remote = lk.remoteParticipants.find((rp) => rp.videoEl && rp.videoEl.readyState >= 2);
       thumbnailCapturedRef.current = true;
       try {
@@ -227,13 +227,13 @@ export default function ChatRoom() {
           if (!blob) return;
           const form = new FormData();
           form.append("image", blob, "thumb.jpg");
-          api.post(`/rooms/${roomId}/thumbnail`, form).catch(() => { /* best-effort — a missing thumbnail just falls back to the gradient placeholder */ });
+          api.post(`/rooms/${roomId}/thumbnail`, form).catch(() => { /* best-effort, a missing thumbnail just falls back to the gradient placeholder */ });
         }, "image/jpeg", 0.8);
       } catch { /* best-effort */ }
     }, 20000);
     return () => clearTimeout(timer);
   }, [lk.status, lk.localVideoEl, lk.remoteParticipants, roomId]);
-  // block: "nearest" — see WatchRoom.jsx's identical fix: the default
+  // block: "nearest", see WatchRoom.jsx's identical fix: the default
   // ("start") drags every scrollable ancestor, including the page itself,
   // toward aligning this element to the top, not just the chat panel.
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [messages]);
@@ -242,7 +242,7 @@ export default function ChatRoom() {
 
   const pollOnce = async () => {
     // sinceRef starts null, so the very first call fetches the room's whole
-    // existing history — that's not "new" activity the user hasn't seen,
+    // existing history, that's not "new" activity the user hasn't seen,
     // it's just the conversation as it already stood when they joined.
     const isInitialLoad = !sinceRef.current;
     try {
@@ -254,7 +254,7 @@ export default function ChatRoom() {
       setPublishState((p) => ({ ...p, is_public: data.is_public, publish_a: data.publish_a, publish_b: data.publish_b }));
       if (data.events?.length) {
         setMessages((m) => [...m, ...data.events]);
-        // Coach nudges already get their own toast below — they aren't a
+        // Coach nudges already get their own toast below, they aren't a
         // chat message from a person, so they don't also drive the dot.
         const hasNewChat = data.events.some((e) => e.type !== "coach");
         if (!isInitialLoad && hasNewChat && !(chatVisibleRef.current && chatTabRef.current === "debater")) {
@@ -277,7 +277,7 @@ export default function ChatRoom() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room, user, roomId]);
 
-  // Viewer live chat — a read surface onto the public spectator comments,
+  // Viewer live chat, a read surface onto the public spectator comments,
   // separate from the debater's own private text channel above. Only polls
   // while the room is actually public; reuses the same public endpoint
   // WatchRoom polls, since a debater watching their own public comments
@@ -295,7 +295,7 @@ export default function ChatRoom() {
           setUnreadViewer(true);
         }
       }
-    } catch { /* not public yet, or a transient miss — next tick retries */ }
+    } catch { /* not public yet, or a transient miss, next tick retries */ }
   };
 
   useEffect(() => {
@@ -329,7 +329,7 @@ export default function ChatRoom() {
     try {
       const { data } = await api.post(`/rooms/${roomId}/topic-preference`, { topic_index: index });
       setRoom((r) => ({ ...r, topic_pref_a: data.topic_pref_a, topic_pref_b: data.topic_pref_b, custom_title: data.custom_title }));
-      if (data.custom_title) toast.success("Title set — you both picked the same one.");
+      if (data.custom_title) toast.success("Title set, you both picked the same one.");
     } catch (e) { toast.error(e.response?.data?.detail || "Couldn't set topic preference"); }
   };
 
@@ -395,7 +395,7 @@ export default function ChatRoom() {
   const [viewMode, setViewMode] = useState("normal");
   const [spotlightIdentity, setSpotlightIdentity] = useState(myIdentity);
   useEffect(() => {
-    // Default spotlight to the first arrival on the other side (once) — never
+    // Default spotlight to the first arrival on the other side (once), never
     // yanks it away again afterward, including when a 2nd/3rd joiner arrives.
     if (others.length > 0 && spotlightIdentity === myIdentity) {
       setSpotlightIdentity(`user-${others[0].user_id}`);
@@ -415,7 +415,7 @@ export default function ChatRoom() {
       videoEl: lk.camEnabled ? lk.localVideoEl : null,
       audioMuted: !lk.micEnabled,
       // camEnabled can be true for a moment before localVideoEl actually
-      // arrives (re-acquiring the device takes a beat) — "Camera off" here
+      // arrives (re-acquiring the device takes a beat), "Camera off" here
       // would be actively wrong during that window, not just imprecise.
       placeholderTitle: !lk.camEnabled ? "Camera off" : lk.status === "connecting" ? "Connecting…" : "Turning camera on…",
     },
@@ -424,7 +424,7 @@ export default function ChatRoom() {
       const lkP = lk.remoteParticipants.find((rp) => rp.identity === identity);
       const canKick = room.is_founding && !p.is_founding;
       // Was rendering "Vote to kick" forever, even after you'd already
-      // voted — no visible state change and no way to undo a misclick. The
+      // voted, no visible state change and no way to undo a misclick. The
       // backend's own retract endpoint (DELETE .../kick-votes/{id}) already
       // existed with nothing in the UI ever calling it.
       const alreadyVoted = !!(me && (room.kick_votes || []).find(
@@ -516,7 +516,7 @@ export default function ChatRoom() {
 
       {canTogglePublish && (myConsent || partnerConsent) && !publishState.is_public && (
         <div className="shrink-0 bg-[var(--accent-soft)] text-[color:var(--accent)] px-4 py-2 text-xs text-center border-b border-[var(--border)]">
-          {myConsent ? "Waiting for your opposite to consent to publish…" : "Your opposite wants to go public — tap 'Go public' to agree."}
+          {myConsent ? "Waiting for your opposite to consent to publish…" : "Your opposite wants to go public, tap 'Go public' to agree."}
         </div>
       )}
 
@@ -526,9 +526,9 @@ export default function ChatRoom() {
             {(() => {
               const myPref = room.my_role === "a" ? room.topic_pref_a : room.topic_pref_b;
               const partnerPref = room.my_role === "a" ? room.topic_pref_b : room.topic_pref_a;
-              if (myPref != null && partnerPref != null) return "You picked different topics — the debate stays untitled until you agree";
+              if (myPref != null && partnerPref != null) return "You picked different topics, the debate stays untitled until you agree";
               if (myPref != null) return "Waiting for your opposite to pick a topic too…";
-              return "Pick the topic that best matches this debate (optional — needs agreement from both sides)";
+              return "Pick the topic that best matches this debate (optional, needs agreement from both sides)";
             })()}
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -584,12 +584,12 @@ export default function ChatRoom() {
       <div className={`flex-1 min-h-0 grid grid-cols-1 ${sidebarOpen ? "lg:grid-cols-[minmax(0,1fr)_380px]" : "lg:grid-cols-[minmax(0,1fr)_64px]"}`}>
         {/* pb-20: the "Prompts"/"Chat" buttons below are fixed to the viewport's
             bottom corners (not part of this flex column), so nothing in normal
-            flow reserves space for them — VideoControls, sized by its own
+            flow reserves space for them, VideoControls, sized by its own
             content, could end up rendering at the same bottom-left screen
             position as "Prompts" on a phone-height viewport, since it has no
             clearance forcing it up and out of the way. Confirmed live: the
             camera-toggle button and "Prompts" genuinely overlapped, not just
-            visually crowded — a real tap there could hit either one. Removed
+            visually crowded, a real tap there could hit either one. Removed
             at lg: and up, where both floating buttons are already hidden
             (replaced by the docked sidebar) and this padding is not needed. */}
         <div className="min-h-0 flex flex-col px-3 sm:px-6 pt-3 sm:pt-6 pb-20 lg:pb-6 gap-3 sm:gap-4 overflow-hidden">

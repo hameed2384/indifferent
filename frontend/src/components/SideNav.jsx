@@ -48,7 +48,7 @@ function Section({ title, icon: Icon, entries, collapsed, navigate, onHeaderClic
           key={e.user_id}
           onClick={() => navigate(e.live_room_id ? `/watch/${e.live_room_id}` : `/u/${e.user_id}`)}
           className={`flex items-center gap-3 w-full text-left rounded-lg hover:bg-[var(--bg-muted)] transition-colors ${collapsed ? "justify-center px-0 py-1.5" : "px-3 py-1.5"}`}
-          title={e.live_room_id ? `${e.display_name} — live now` : e.display_name}
+          title={e.live_room_id ? `${e.display_name}, live now` : e.display_name}
           data-testid={`sidenav-entry-${e.user_id}`}
         >
           <Avatar picture={e.picture} name={e.display_name} live={!!e.live_room_id} />
@@ -65,7 +65,7 @@ function Section({ title, icon: Icon, entries, collapsed, navigate, onHeaderClic
 }
 
 /** Client feedback: the home/watch page should read as the site's main page,
- * not a secondary screen — a persistent, collapsible left rail (YouTube's
+ * not a secondary screen, a persistent, collapsible left rail (YouTube's
  * subscriptions sidebar) with friends/subscriptions/follows is the concrete
  * ask, and its presence + a proper full-width header is most of what makes
  * a page read as "primary" vs. "nested." */
@@ -97,7 +97,7 @@ export default function SideNav({ collapsed: collapsedProp, onToggleCollapsed, o
     });
     load();
     // A pending request is time-sensitive enough (someone's waiting on you)
-    // that it shouldn't need a manual page reload to show up here — poll
+    // that it shouldn't need a manual page reload to show up here, poll
     // gently rather than only fetching once on mount.
     const stop = setVisibleInterval(load, 30000);
     return () => { mounted = false; stop(); };

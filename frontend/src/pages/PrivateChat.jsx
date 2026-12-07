@@ -13,7 +13,7 @@ import { STICKY_NAV } from "@/lib/navChrome";
 import { setVisibleInterval } from "@/lib/poll";
 import { CONTAINER_COMPACT } from "@/lib/layout";
 
-/** Client brief #14 — private friend chat/call. Its own page, its own
+/** Client brief #14, private friend chat/call. Its own page, its own
  * component tree: nothing here imports anything debate/coach-related, so
  * there is no code path by which this content could end up in front of an
  * AI call. "AI-blind" is a fact about this file's imports, not a setting. */
@@ -55,7 +55,7 @@ export default function PrivateChat() {
           action: { label: "Join", onClick: () => navigate(`/room/${data.public_room_id}`) },
         });
       }
-    } catch { /* transient — next tick retries */ }
+    } catch { /* transient, next tick retries */ }
   };
 
   useEffect(() => {
@@ -65,7 +65,7 @@ export default function PrivateChat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [friendId, notFriends]);
 
-  // block: "nearest" — see WatchRoom.jsx's identical fix: the default
+  // block: "nearest", see WatchRoom.jsx's identical fix: the default
   // ("start") drags every scrollable ancestor, including the page itself,
   // toward aligning this element to the top, not just the chat panel.
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [messages]);
@@ -139,7 +139,7 @@ export default function PrivateChat() {
 
       {publicRoomId && (
         <div className="shrink-0 bg-[var(--accent-soft)] text-[color:var(--accent)] px-4 py-2 text-xs text-center border-b border-[var(--border)] flex items-center justify-center gap-3">
-          <span>This call went public — jump into the debate room.</span>
+          <span>This call went public, jump into the debate room.</span>
           <button onClick={() => navigate(`/room/${publicRoomId}`)} className="btn-accent !px-2 !py-1 !text-[11px]">Join</button>
           <button onClick={dismissPublicPrompt} className="btn-ghost !px-2 !py-1 !text-[11px]">Dismiss</button>
         </div>
@@ -155,7 +155,7 @@ export default function PrivateChat() {
           <button onClick={goPublic} disabled={goingPublic} className="btn-outline text-sm" data-testid="btn-go-public">
             {goingPublic ? "…" : "Make this a public debate"}
           </button>
-          <span className="text-[11px] text-[var(--fg-subtle)] ml-auto">Private — never seen by AI features</span>
+          <span className="text-[11px] text-[var(--fg-subtle)] ml-auto">Private, never seen by AI features</span>
         </div>
 
         {inCall && (

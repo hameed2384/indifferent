@@ -10,7 +10,7 @@ import { toast } from "sonner";
  * mode="participant": publishes camera+mic + exposes toggle helpers
  * mode="spectator":   subscribe-only
  * tokenEndpoint: override the token-minting route (defaults to the public
- * debate endpoints) — private calls (lib/privateCall usage in PrivateChat)
+ * debate endpoints), private calls (lib/privateCall usage in PrivateChat)
  * pass their own isolated endpoint here. The connection/track-handling
  * logic itself has no AI coupling either way, so this is pure reuse, not a
  * shortcut through anything that needs to stay isolated.
@@ -29,18 +29,18 @@ export function useLiveKit({ roomId, mode, enabled = true, tokenEndpoint }) {
     const room = new Room({
       // adaptiveStream tracks which HTMLVideoElements a track is attached to
       // (via its own internal visibility/size observer) and reduces or
-      // withholds quality for ones it decides aren't meaningfully visible —
+      // withholds quality for ones it decides aren't meaningfully visible,
       // the SDK's own docs on RemoteVideoTrack.attach() warn "you need to
       // use attach() to add the track to a video element, otherwise your
       // video tracks might never start." MediaMount (components/VideoStage)
-      // deliberately doesn't use attach() for every consumer — VideoStage
+      // deliberately doesn't use attach() for every consumer, VideoStage
       // renders both a mobile and a desktop layout at once (CSS toggles
       // which is visible) plus, in Cinema mode, a spotlight tile alongside
       // hidden ones, so a single track can have several simultaneous
       // consumers; attach()'s real DOM node can only ever live in one of
       // them, so MediaMount clones a fresh element with the same srcObject
       // for each. LiveKit only ever sees the original (permanently
-      // detached, since nothing appends it directly anymore) — confirmed
+      // detached, since nothing appends it directly anymore), confirmed
       // live: with adaptiveStream on, a track landing in Cinema mode's
       // spotlight tile stayed at readyState 0 / videoWidth 0 indefinitely,
       // genuinely never starting, exactly as that warning describes.
@@ -76,7 +76,7 @@ export function useLiveKit({ roomId, mode, enabled = true, tokenEndpoint }) {
           name: participant.name || participant.identity,
           videoEl: el,
           hasVideo: true,
-          // Seed from the publication's actual current state — previously
+          // Seed from the publication's actual current state, previously
           // only later Mute/Unmute *events* updated this, so a spectator
           // joining after a participant had already muted saw them as
           // unmuted (no badge) until the next toggle.
@@ -109,7 +109,7 @@ export function useLiveKit({ roomId, mode, enabled = true, tokenEndpoint }) {
     // track from scratch, not just flip a flag, and on real hardware
     // (especially phones) that can take longer than the fast path assumes.
     // If toggleCamera's own synchronous check runs before the publication
-    // is actually ready, localVideoEl would stay null — camEnabled flips to
+    // is actually ready, localVideoEl would stay null, camEnabled flips to
     // true but the tile keeps showing the "camera off" placeholder. This
     // reacts to the actual publish event instead of a single well-timed
     // check, so it still recovers even if that race is lost.
@@ -128,12 +128,12 @@ export function useLiveKit({ roomId, mode, enabled = true, tokenEndpoint }) {
     room.on(RoomEvent.ParticipantDisconnected, (p) => removeParticipant(p.identity));
     room.on(RoomEvent.Disconnected, () => {
       // LiveKit's own client already retries transient network blips
-      // internally (RoomEvent.Reconnecting/Reconnected) — this only fires
+      // internally (RoomEvent.Reconnecting/Reconnected), this only fires
       // once it's given up or the server ended the session. Previously left
       // status at "idle" (indistinguishable from "never connected") with
       // stale remote tiles still on screen and zero indication anything had
       // gone wrong. There's no safe automatic rejoin from here (the token
-      // may need refreshing, the room may be gone) — surface it clearly
+      // may need refreshing, the room may be gone), surface it clearly
       // instead of leaving the call frozen and silent.
       if (cancelled) return;
       setStatus("disconnected");
@@ -165,7 +165,7 @@ export function useLiveKit({ roomId, mode, enabled = true, tokenEndpoint }) {
             setMicEnabled(true);
             setCamEnabled(true);
           } catch {
-            toast.warning("Camera/mic denied — you'll appear as audio-off.");
+            toast.warning("Camera/mic denied, you'll appear as audio-off.");
             setMicEnabled(false);
             setCamEnabled(false);
           }
@@ -243,7 +243,7 @@ export function useLiveKit({ roomId, mode, enabled = true, tokenEndpoint }) {
 }
 
 /** Attach a live media element into a container div. Not currently used
- * anywhere, but clones rather than appendChild(el) directly on purpose —
+ * anywhere, but clones rather than appendChild(el) directly on purpose,
  * see components/VideoStage.jsx's MediaMount for why: appendChild moves the
  * real DOM node, so if this element is ever also mounted elsewhere (the
  * same el rendered by more than one consumer at once), whichever mounts
@@ -262,7 +262,7 @@ export function AttachedMedia({ el, className = "" }) {
     clone.muted = el.muted;
     clone.className = el.className;
     container.appendChild(clone);
-    clone.play().catch(() => {}); // autoplay property alone isn't reliable here — see MediaMount
+    clone.play().catch(() => {}); // autoplay property alone isn't reliable here, see MediaMount
     return () => { if (container) container.innerHTML = ""; };
   }, [el]);
   return <div ref={ref} className={className} />;

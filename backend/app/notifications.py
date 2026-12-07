@@ -1,7 +1,7 @@
 """Fan-out helper for the in-app notification center. routers/notifications.py
 is the read side (list + mark-read); this is the write side, called
 directly from wherever the underlying event actually happens (friends.py,
-profiles.py, clips.py, rooms.py) rather than inferred after the fact — the
+profiles.py, clips.py, rooms.py) rather than inferred after the fact, the
 list a user sees is exactly the events that fired for them, nothing
 replayed or reconstructed from other collections.
 """

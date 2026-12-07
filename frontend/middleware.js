@@ -2,15 +2,15 @@
 // CommonJS on purpose (require/module.exports, not import/export): the
 // project has no "type": "module" in package.json, and craco.config.js /
 // postcss.config.js / tailwind.config.js at this same root all rely on
-// staying CommonJS — this file matches them rather than forcing a
+// staying CommonJS, this file matches them rather than forcing a
 // project-wide module-type change for one feature.
 const { next } = require("@vercel/functions");
 
-// This is a static SPA (CRA) — every route serves the same index.html with
+// This is a static SPA (CRA), every route serves the same index.html with
 // one fixed, site-wide og:title/og:description/og:image (see public/
 // index.html). That's fine for a human clicking a link (React renders the
 // real page after load), but a link-preview crawler (Facebook, Twitter/X,
-// Slack, Discord, iMessage, ...) never runs the app's JS — it only reads
+// Slack, Discord, iMessage, ...) never runs the app's JS, it only reads
 // whatever <head> tags come back on the very first response. Without this,
 // every shared /watch/:id or /u/:id link previews identically, which is a
 // real loss for a platform whose growth loop is "share a specific debate."
@@ -19,7 +19,7 @@ const { next } = require("@vercel/functions");
 // (config.matcher below also restricts it to exactly these two dynamic
 // routes), fetches the real debate/profile data from the public API, and
 // returns a minimal HTML document with per-route meta tags. Everything
-// else — including every real visitor — falls through to next() untouched.
+// else, including every real visitor, falls through to next() untouched.
 // Any failure anywhere in here (backend down, unexpected shape, timeout)
 // also falls through to next(): a slightly-wrong link preview is an
 // acceptable failure mode, breaking the actual site is not.
@@ -27,8 +27,8 @@ const { next } = require("@vercel/functions");
 const BACKEND = "https://backend-kappa-lac-93.vercel.app";
 const SITE = "https://www.indifferentapp.com";
 const OG_IMAGE = `${SITE}/og-image.png`;
-const DEFAULT_TITLE = "indifferent — argue with someone who disagrees";
-const DEFAULT_DESCRIPTION = "Argue with someone who actually disagrees with you — live on camera, or against an AI sparring partner that scores your arguments. Free.";
+const DEFAULT_TITLE = "indifferent: argue with someone who disagrees";
+const DEFAULT_DESCRIPTION = "Argue with someone who actually disagrees with you, live on camera, or against an AI sparring partner that scores your arguments. Free.";
 
 const CRAWLER_UA = /facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|LinkedInBot|WhatsApp|TelegramBot|SkypeUriPreview|Applebot|redditbot|Google-InspectionTool/i;
 
@@ -59,7 +59,7 @@ function renderHtml({ title, description }) {
 async function fetchJson(url) {
   // The backend is a Python serverless function on a cold-start-prone
   // platform; 3s wasn't enough margin and every crawler request was timing
-  // out (confirmed live — TimeoutError, not a data/shape problem). This
+  // out (confirmed live, TimeoutError, not a data/shape problem). This
   // only runs for crawler requests, so a slower link-preview response is an
   // acceptable tradeoff for actually getting the real content most of the
   // time; crawlers themselves typically tolerate several seconds too.
@@ -119,25 +119,25 @@ async function middleware(request) {
       if (d) {
         const a = d.side_a?.display_name || "Someone";
         const b = d.side_b?.open ? "an open seat" : (d.side_b?.display_name || "someone");
-        title = d.topics?.[0] ? `"${d.topics[0]}" — indifferent` : DEFAULT_TITLE;
-        description = `${a} vs ${b} — watch the debate${d.status === "active" ? " live" : ""} on indifferent.`;
+        title = d.topics?.[0] ? `"${d.topics[0]}", indifferent` : DEFAULT_TITLE;
+        description = `${a} vs ${b}, watch the debate${d.status === "active" ? " live" : ""} on indifferent.`;
       }
     } else if (section === "s") {
       const c = await fetchJson(`${BACKEND}/api/public/spar/${encodeURIComponent(id)}`);
       if (c) {
-        title = c.average != null ? `${c.display_name} scored ${c.average}/10 — indifferent` : `${c.display_name} on indifferent`;
-        description = `Arguing their side on "${c.topic}". Think you can do better? Spar with an AI that takes the other side — free.`;
+        title = c.average != null ? `${c.display_name} scored ${c.average}/10, indifferent` : `${c.display_name} on indifferent`;
+        description = `Arguing their side on "${c.topic}". Think you can do better? Spar with an AI that takes the other side, free.`;
       }
     } else if (section === "motions") {
       const m = await fetchJson(`${BACKEND}/api/public/motions/${encodeURIComponent(id)}`);
       if (m) {
-        title = `${m.motion}: arguments for and against — indifferent`;
+        title = `${m.motion}: arguments for and against, indifferent`;
         description = `${m.summary} Read both sides, then debate an AI that scores you. Free.`;
       }
     } else if (section === "arena") {
       const m = await fetchJson(`${BACKEND}/api/public/arena/${encodeURIComponent(id)}`);
       if (m) {
-        title = `${m.motion}: pick a side — indifferent`;
+        title = `${m.motion}: pick a side, indifferent`;
         description = "Pick a side and watch your ball smash its way out. Free, no sign-up.";
       }
     } else if (section === "split-test") {
@@ -150,7 +150,7 @@ async function middleware(request) {
       const p = await fetchJson(`${BACKEND}/api/users/${encodeURIComponent(id)}`);
       if (p) {
         title = `${p.display_name || "Someone"} on indifferent`;
-        description = p.bio?.trim() || `${p.debates_count ?? 0} debates, ${p.followers_count ?? 0} followers — see their positions on indifferent.`;
+        description = p.bio?.trim() || `${p.debates_count ?? 0} debates, ${p.followers_count ?? 0} followers, see their positions on indifferent.`;
       }
     } else {
       return next();

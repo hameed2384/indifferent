@@ -1,4 +1,4 @@
-# Local development and test tools only — not installed by Vercel.
+# Local development and test tools only, not installed by Vercel.
 # Runtime dependencies come from pyproject.toml + uv.lock (what Vercel deploys),
 # so this file deliberately does NOT include requirements.txt. Set up with:
 #   uv sync --frozen

@@ -36,7 +36,7 @@ export default function ClaimTree() {
   const load = () => {
     setLoadError(false);
     api.get(`/clips/${clipId}`).then(({ data }) => setClip(data)).catch((e) => {
-      // A real 404 means the clip genuinely doesn't exist — leaving makes
+      // A real 404 means the clip genuinely doesn't exist, leaving makes
       // sense. Anything else (network blip, 5xx) previously got the exact
       // same "not found, redirected away" treatment with no way to retry
       // in place.
@@ -77,7 +77,7 @@ export default function ClaimTree() {
   const isOwner = !!user && clip.uploader_id === user.user_id;
   // The chip shows the clip's CURRENT state; the toggle button is an action
   // verb ("Make public"/"Make unlisted"), so its icon previews the TARGET
-  // state instead — the two are deliberately not the same lookup.
+  // state instead, the two are deliberately not the same lookup.
   const CurrentVisibilityIcon = VISIBILITY_ICON.unlisted;
   const TargetVisibilityIcon = VISIBILITY_ICON[clip.unlisted ? "public" : "unlisted"];
 
@@ -87,7 +87,7 @@ export default function ClaimTree() {
     setClip((c) => ({ ...c, deleted: true, caption: "[deleted]" }));
     setShowDeleteModal(false);
   };
-  // Moderator removal: the claim AND every reply under it, permanently —
+  // Moderator removal: the claim AND every reply under it, permanently,
   // unlike the owner's Delete, which tombstones a claim that has replies.
   const adminRemove = async () => {
     const replies = clip.reply_count ? ` and all replies under it` : "";
@@ -221,7 +221,7 @@ export default function ClaimTree() {
 
         <div className="mt-8">
           <div className="eyebrow mb-3">{replies.length} {replies.length === 1 ? "rebuttal" : "rebuttals"}</div>
-          {replies.length === 0 && <p className="text-sm text-[var(--fg-subtle)]">No rebuttals yet — be the first to push back.</p>}
+          {replies.length === 0 && <p className="text-sm text-[var(--fg-subtle)]">No rebuttals yet, be the first to push back.</p>}
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
             {replies.map((r) => (
               <button key={r.clip_id} onClick={() => navigate(`/claims/${r.clip_id}`)} className="card overflow-hidden text-left hover:border-[var(--fg)] transition-colors" data-testid={`reply-card-${r.clip_id}`}>

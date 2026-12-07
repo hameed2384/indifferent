@@ -1,14 +1,14 @@
 """Vercel Blob-backed object storage for uploaded media (Claim Trees clips,
-ID-verification documents) — public, persistent storage. Replaces an
+ID-verification documents), public, persistent storage. Replaces an
 interim local-disk implementation that silently lost data in production:
 on Vercel serverless, writes to local disk land in an ephemeral /tmp that
 does not persist across cold starts and isn't shared between concurrent
 instances, so a file could vanish before it was ever read back. Confirmed
-happening for real — a genuine user's uploaded Claim Trees clip 404'd
+happening for real, a genuine user's uploaded Claim Trees clip 404'd
 within hours of being posted.
 
 Callers must treat the `url` in put_object()'s return value as the durable
-reference, not the `path` they passed in — Blob storage appends its own
+reference, not the `path` they passed in, Blob storage appends its own
 suffix to the actual stored pathname, so the requested path alone can't be
 used to reconstruct where the object really lives.
 """
@@ -32,7 +32,7 @@ def _token() -> str:
 
 
 def init_storage(force: bool = False):
-    """Nothing to initialize for Vercel Blob (no local directory to create) —
+    """Nothing to initialize for Vercel Blob (no local directory to create),
     kept as a no-op so server.py's startup hook has a single thing to call
     regardless of which storage backend is configured."""
     return "vercel-blob"
@@ -51,7 +51,7 @@ def put_object(path: str, data: bytes, content_type: str) -> dict:
     )
     if resp.status_code >= 400:
         logger.error(f"Blob upload failed ({resp.status_code}): {resp.text[:300]}")
-        raise HTTPException(status_code=502, detail="Upload failed — try again")
+        raise HTTPException(status_code=502, detail="Upload failed, try again")
     return {"path": path, "url": resp.json()["url"]}
 
 
@@ -59,7 +59,7 @@ def delete_object(url_or_urls) -> None:
     """Best-effort and silent on failure by design: this is only ever called
     after the corresponding Mongo write has already committed, so surfacing
     an error here would report a failure for an operation that, from the
-    caller's perspective, already succeeded — and an orphaned blob is
+    caller's perspective, already succeeded, and an orphaned blob is
     harmless (nothing points to it anymore)."""
     urls = [url_or_urls] if isinstance(url_or_urls, str) else list(url_or_urls)
     if not urls:

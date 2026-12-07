@@ -1,4 +1,4 @@
-"""In-app notification center — read side. See app/notifications.py for the
+"""In-app notification center, read side. See app/notifications.py for the
 write side (create_notification), called from friends.py, profiles.py,
 clips.py, and rooms.py at the point each underlying event happens.
 """

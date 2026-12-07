@@ -6,7 +6,7 @@ import { useModalA11y } from "@/hooks/useModalA11y";
 
 export const DEFAULT_VISIBILITY = "private";
 export const VISIBILITY_LABEL = { private: "Private", unlisted: "Unlisted", public: "Public" };
-// Lock/link/globe — the same metaphor Google Docs/Notion use for the same
+// Lock/link/globe, the same metaphor Google Docs/Notion use for the same
 // three states, so it's recognizable without reading the label.
 export const VISIBILITY_ICON = { private: Lock, unlisted: Link2, public: Globe };
 
@@ -20,7 +20,7 @@ const OPTIONS = [
 
 /** Moving to MORE privacy applies immediately (either debater can always
  * do that alone). Moving to LESS privacy is a request the OTHER founding
- * debater has to approve — it's never public "even for a second" without
+ * debater has to approve, it's never public "even for a second" without
  * that, because nothing else ever sets archive_visibility to a less-
  * private value (see backend/app/routers/rooms.py). */
 export default function ArchiveVisibilityModal({ debate, viewerId, onClose, onSaved }) {
@@ -38,7 +38,7 @@ export default function ArchiveVisibilityModal({ debate, viewerId, onClose, onSa
     try {
       if (RANK[visibility] > RANK[current]) {
         await api.post(`/rooms/${debate.room_id}/archive-visibility/request`, { visibility });
-        toast.success("Request sent — waiting for the other debater to approve");
+        toast.success("Request sent, waiting for the other debater to approve");
         onSaved(current, { pending: true, target: visibility });
       } else {
         const { data } = await api.post(`/rooms/${debate.room_id}/archive-visibility`, { visibility });

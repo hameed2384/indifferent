@@ -91,7 +91,7 @@ export default function Verify() {
             {uploading ? "Uploading…" : "Verify identity"}
           </button>
           <div className="text-xs text-[var(--fg-subtle)] max-w-sm">
-            Approval is instant for now — we're adding manual review soon.
+            Approval is instant for now, we're adding manual review soon.
           </div>
         </div>
 

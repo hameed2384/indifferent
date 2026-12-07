@@ -18,10 +18,10 @@ export default function AuthCallback() {
 
     const params = new URLSearchParams(location.search);
     const code = params.get("code");
-    if (!code) { toast.error("Sign-in link was invalid — try again."); navigate("/", { replace: true }); return; }
+    if (!code) { toast.error("Sign-in link was invalid, try again."); navigate("/", { replace: true }); return; }
 
     // Must be the exact redirect_uri Google was sent in the initial authorize
-    // request (lib/auth.js's startGoogleLogin stashed it — Google's token
+    // request (lib/auth.js's startGoogleLogin stashed it, Google's token
     // endpoint requires an exact match, and by the time we're here
     // window.location.origin is the same value anyway, this is just
     // belt-and-suspenders against edge cases like a trailing-slash mismatch).
@@ -39,7 +39,7 @@ export default function AuthCallback() {
         setUser(data.user);
         // Onboarded users land back on the feed (home), same as YouTube/Twitch
         // return you to the feed after signing in rather than a separate
-        // account page — profile/friends/settings are still one click away
+        // account page, profile/friends/settings are still one click away
         // via the avatar menu.
         // Rounds played as a guest before signing in move into the account;
         // an onboarded user goes straight back to the latest one's report.
@@ -51,7 +51,7 @@ export default function AuthCallback() {
         navigate(target, { replace: true, state: { user: data.user } });
       } catch (e) {
         console.error("Auth callback failed", e);
-        toast.error("Sign-in failed — try again.");
+        toast.error("Sign-in failed, try again.");
         navigate("/", { replace: true });
       }
     })();

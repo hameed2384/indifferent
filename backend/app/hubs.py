@@ -1,14 +1,14 @@
-"""The AI debate coach — stateless, DB-backed, called inline from the chat-send
+"""The AI debate coach, stateless, DB-backed, called inline from the chat-send
 endpoint (see routers/rooms.py) instead of running as a persistent background
 task. There's no long-lived process on serverless to host a background loop or
 in-memory WebSocket hubs in, so trigger/cooldown state that used to live in
 Python dicts (RoomHub, SpectatorHub, DebateCoach) now lives on the `rooms`
 document itself, and nudges are persisted to `coach_nudges` and picked up by
-polling — which also fixes an old gap where nudges were broadcast-only and lost
+polling, which also fixes an old gap where nudges were broadcast-only and lost
 on reconnect.
 
 Rule (unchanged from the original in-memory version): after every 5th chat
-message, check in — but never more often than once per 15s.
+message, check in, but never more often than once per 15s.
 """
 import logging
 from datetime import datetime, timezone
@@ -38,8 +38,8 @@ async def maybe_run_coach(room_id: str, room: dict):
     """Call after persisting a chat message. Bumps the room's message counter;
     once it hits 5 (and the 15s cooldown has elapsed), analyzes the recent
     transcript and persists a coach_nudges doc if the model flags something.
-    The counter is always reset when a check is attempted — cooldown-skipped
-    or not — so a burst of messages during cooldown can't spin the counter up
+    The counter is always reset when a check is attempted, cooldown-skipped
+    or not, so a burst of messages during cooldown can't spin the counter up
     without bound (the original in-memory version had exactly this bug).
     """
     count = room.get("coach_msg_count", 0) + 1
@@ -82,7 +82,7 @@ async def maybe_run_coach(room_id: str, room: dict):
     # Persist against the flagged debater(s) so a one-off nudge becomes a
     # real, visible-over-time signal instead of being thrown away after the
     # in-room toast/poll cycle (previously nothing outside coach_nudges ever
-    # read this back). Only the two ORIGINAL primaries — a party partner or
+    # read this back). Only the two ORIGINAL primaries, a party partner or
     # a later-approved joiner was never who "target": "a"/"b" meant here.
     target_user_ids = []
     if target in ("a", "both") and room.get("user_a"):
@@ -97,7 +97,7 @@ TOPIC_DRIFT_SYSTEM = (
     "You classify the CURRENT subject of a live conversation. Read the recent transcript "
     "and decide which single category from this fixed list the participants are actually "
     f"talking about right now: {CATEGORIES}. "
-    "Judge the real subject, not word associations — a passing mention doesn't count. "
+    "Judge the real subject, not word associations, a passing mention doesn't count. "
     'Return ONLY JSON: {"category": "<one exact value from the list>"}. No prose, no markdown.'
 )
 TOPIC_DRIFT_SUSTAIN_SECONDS = 10 * 60  # client brief #2: 10 minutes sustained before it counts
@@ -108,7 +108,7 @@ async def maybe_detect_topic_drift(room_id: str, room: dict):
     (own counter, independent of the coach's). Tracks a rolling "what are they
     actually talking about" candidate on the room doc; only once the SAME
     category has been the classified subject continuously for 10+ minutes does
-    it get added to rooms.categories — a topic mentioned in passing, or one the
+    it get added to rooms.categories, a topic mentioned in passing, or one the
     conversation drifts through quickly, never sticks (client brief #2).
     """
     count = room.get("topic_msg_count", 0) + 1
@@ -137,7 +137,7 @@ async def maybe_detect_topic_drift(room_id: str, room: dict):
     candidate = room.get("topic_drift_candidate")
     since = room.get("topic_drift_since")
     if candidate != category or not since:
-        # New candidate (or the first ever) — start the 10-minute clock over.
+        # New candidate (or the first ever), start the 10-minute clock over.
         await db.rooms.update_one({"room_id": room_id}, {"$set": {
             "topic_drift_candidate": category,
             "topic_drift_since": now.isoformat(),

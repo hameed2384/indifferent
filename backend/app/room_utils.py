@@ -1,6 +1,6 @@
 """Shared helpers for room membership now that a side can hold more than one
 person (party-queue matches, subscriber-join). `user_a`/`user_b` keep their
-exact current meaning — each side's primary/founding member — so every
+exact current meaning, each side's primary/founding member, so every
 pre-existing call site that reads them directly is unaffected; `extra_a`/
 `extra_b` hold any additional occupants (party partners or approved joiners).
 """
@@ -28,7 +28,7 @@ def is_participant(room: dict, user_id: str) -> bool:
 
 
 def founding_members(room: dict) -> List[str]:
-    """Rooms created before group debates have no founding_members field —
+    """Rooms created before group debates have no founding_members field,
     default to [user_a, user_b] (today's behavior exactly), since such a room
     could never have a party member or an approved joiner."""
     stored = room.get("founding_members")
@@ -46,7 +46,7 @@ MAX_PER_SIDE = 2  # two friends queuing together, or one original + one approved
 
 async def find_live_room_id(user_id: str) -> Optional[str]:
     """The room_id of a currently-active, public room this user is any kind
-    of participant in — powers "live now" indicators on a debater's channel
+    of participant in, powers "live now" indicators on a debater's channel
     and in the friends/following/subscriptions sidebar."""
     r = await db.rooms.find_one(
         {"status": "active", "is_public": True,

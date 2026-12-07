@@ -150,7 +150,7 @@ function RequestsAndFriends() {
         {!data ? (
           <RowSkeletonList />
         ) : data.friends.length === 0 ? (
-          <p className="text-sm text-[var(--fg-subtle)]">No friends yet — search above to find people.</p>
+          <p className="text-sm text-[var(--fg-subtle)]">No friends yet, search above to find people.</p>
         ) : (
           <div className="space-y-3">
             {data.friends.map((f) => (
@@ -163,7 +163,7 @@ function RequestsAndFriends() {
                   <button
                     onClick={() => navigate(`/private/${f.user_id}`)}
                     className="btn-outline !px-2 !py-1 !text-xs inline-flex items-center gap-1"
-                    title="Private chat/call — never seen by AI features"
+                    title="Private chat/call, never seen by AI features"
                     data-testid={`btn-message-${f.user_id}`}
                   >
                     <MessageCircle className="w-3.5 h-3.5" /> Message
@@ -171,7 +171,7 @@ function RequestsAndFriends() {
                   <button
                     onClick={() => navigate("/match", { state: { friendId: f.user_id, friendName: f.display_name } })}
                     className="btn-outline !px-2 !py-1 !text-xs"
-                    title="Queue together — you'll be matched as a pair"
+                    title="Queue together, you'll be matched as a pair"
                     data-testid={`btn-party-queue-${f.user_id}`}
                   >
                     Queue together
@@ -199,7 +199,7 @@ function FollowingSection() {
       {!following ? (
         <RowSkeletonList />
       ) : following.length === 0 ? (
-        <p className="text-sm text-[var(--fg-subtle)]">Not following anyone yet — search above to find debaters.</p>
+        <p className="text-sm text-[var(--fg-subtle)]">Not following anyone yet, search above to find debaters.</p>
       ) : (
         <div className="space-y-3">
           {following.map((f) => (

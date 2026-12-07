@@ -9,11 +9,11 @@ const MAX_SECONDS = 20;
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_CAPTION = 200;
 
-/** Claim Trees' shared record/upload flow — used both for a brand-new root
+/** Claim Trees' shared record/upload flow, used both for a brand-new root
  * claim (category picker shown) and a reply (category inherited silently
  * from the parent, per clips.py: only the root claim's category is ever
  * user-chosen). Recording is capped at MAX_SECONDS with a conservative
- * bitrate specifically so the result reliably clears MAX_BYTES — that cap
+ * bitrate specifically so the result reliably clears MAX_BYTES, that cap
  * isn't arbitrary, it's what fits through a single Vercel serverless
  * request at all. */
 export default function RecordClipModal({ categories, lockCategory, parentClipId, sourceRoomId, initialCategory, initialCaption, onClose, onPosted }) {
@@ -47,7 +47,7 @@ export default function RecordClipModal({ categories, lockCategory, parentClipId
 
   // The <video> below only mounts once mode === "recording", so videoRef.current
   // is still null at the point startRecording() gets the stream (mode is "choose"
-  // then) — assigning srcObject there was a no-op: recording itself worked (it
+  // then), assigning srcObject there was a no-op: recording itself worked (it
   // reads from streamRef, not the element), but the live preview never appeared.
   // This runs after the element actually exists.
   useEffect(() => {
@@ -94,14 +94,14 @@ export default function RecordClipModal({ categories, lockCategory, parentClipId
         });
       }, 1000);
     } catch {
-      setCameraError("Camera/mic access denied or unavailable — try uploading a file instead.");
+      setCameraError("Camera/mic access denied or unavailable, try uploading a file instead.");
     }
   };
 
   const onFileChosen = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > MAX_BYTES) { toast.error("That file is over 4MB — trim it down or record a shorter clip."); return; }
+    if (file.size > MAX_BYTES) { toast.error("That file is over 4MB, trim it down or record a shorter clip."); return; }
     setBlob(file);
     setPreviewUrl(URL.createObjectURL(file));
     setMode("preview");
@@ -119,7 +119,7 @@ export default function RecordClipModal({ categories, lockCategory, parentClipId
     if (!blob) return;
     if (!caption.trim()) { toast.error("Say what your claim or rebuttal is"); return; }
     if (!lockCategory && !category) { toast.error("Pick a category"); return; }
-    if (blob.size > MAX_BYTES) { toast.error("Clip is too large — keep it under 4MB"); return; }
+    if (blob.size > MAX_BYTES) { toast.error("Clip is too large, keep it under 4MB"); return; }
     setPosting(true);
     try {
       const form = new FormData();

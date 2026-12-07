@@ -22,18 +22,18 @@ _EXT_CONTENT_TYPE = {
 @router.post("/verify/upload")
 async def upload_id(file: UploadFile = File(...), user: User = Depends(get_current_user), _xhr: None = Depends(require_xhr)):
     """Stored via the same Vercel Blob store clips.py uses, but unlike a
-    clip, the resulting URL is NEVER returned to any client — GET
+    clip, the resulting URL is NEVER returned to any client, GET
     /verify/{user_id}/document (below) fetches it server-side and streams
     the bytes back only to an authenticated admin, so nothing a browser
     ever sees can be used to reach the document directly. (Vercel's own
     Private Blob + signed URLs would be a stronger guarantee than this
-    "URL never leaves the server" approach — worth doing later, not
+    "URL never leaves the server" approach, worth doing later, not
     implemented here.)
 
     This used to write to local disk specifically to avoid a public Blob
     URL ever reaching a client. That's solved now without giving up
     durability: local disk doesn't survive a serverless cold start, so a
-    submitted document could — and did — vanish before an admin ever got
+    submitted document could, and did, vanish before an admin ever got
     to review it, making the manual-review queue this exists for
     structurally pointless. Review mode is config.VERIFY_AUTO_APPROVE:
     auto-approve (skips the queue) or real manual review via GET
@@ -85,7 +85,7 @@ async def list_pending(_admin: User = Depends(require_admin)):
 
 @router.get("/verify/{user_id}/document")
 async def get_verification_document(user_id: str, _admin: User = Depends(require_admin)):
-    """The one read path for a submitted ID document — proxies the Blob
+    """The one read path for a submitted ID document, proxies the Blob
     object server-side rather than ever handing the browser its real URL
     (see upload_id's docstring for why). Admin-only; nothing else in the
     app links here."""
