@@ -80,7 +80,7 @@ export function drawSplitCard(canvas, aName, bName, r, aType, bType) {
   }
   g.fillStyle = "#fff";
   g.font = font(38, 700);
-  g.fillText("indifferentapp.com/split-test", 540, 1295);
+  g.fillText("apps.indifferentapp.com/split-test", 540, 1295);
 }
 
 async function shareOrCopy({ text, url, file }) {

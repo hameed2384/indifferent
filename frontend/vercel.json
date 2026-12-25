@@ -1,18 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/", "has": [{ "type": "host", "value": "be.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/watch", "permanent": false },
-    { "source": "/:path+", "has": [{ "type": "host", "value": "be.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/:path+", "permanent": false },
-    { "source": "/", "has": [{ "type": "host", "value": "claims.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/claims", "permanent": false },
-    { "source": "/:path+", "has": [{ "type": "host", "value": "claims.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/claims/:path+", "permanent": false },
-    { "source": "/", "has": [{ "type": "host", "value": "split.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/split-test", "permanent": false },
-    { "source": "/:path+", "has": [{ "type": "host", "value": "split.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/split-test/:path+", "permanent": false },
-    { "source": "/:path*", "has": [{ "type": "host", "value": "mirror.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/how-indifferent-are-you", "permanent": false },
-    { "source": "/:path*", "has": [{ "type": "host", "value": "swipe.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/swipe", "permanent": false },
-    { "source": "/", "has": [{ "type": "host", "value": "arena.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/arena", "permanent": false },
-    { "source": "/:path+", "has": [{ "type": "host", "value": "arena.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/arena/:path+", "permanent": false },
-    { "source": "/", "has": [{ "type": "host", "value": "bothsides.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/motions", "permanent": false },
-    { "source": "/:path+", "has": [{ "type": "host", "value": "bothsides.indifferentapp.com" }], "destination": "https://www.indifferentapp.com/motions/:path+", "permanent": false }
+    { "source": "/", "has": [{ "type": "host", "value": "be.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/watch", "permanent": false },
+    { "source": "/:path+", "has": [{ "type": "host", "value": "be.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/:path+", "permanent": false },
+    { "source": "/", "has": [{ "type": "host", "value": "claims.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/claims", "permanent": false },
+    { "source": "/:path+", "has": [{ "type": "host", "value": "claims.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/claims/:path+", "permanent": false },
+    { "source": "/", "has": [{ "type": "host", "value": "split.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/split-test", "permanent": false },
+    { "source": "/:path+", "has": [{ "type": "host", "value": "split.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/split-test/:path+", "permanent": false },
+    { "source": "/:path*", "has": [{ "type": "host", "value": "mirror.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/how-indifferent-are-you", "permanent": false },
+    { "source": "/:path*", "has": [{ "type": "host", "value": "swipe.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/swipe", "permanent": false },
+    { "source": "/", "has": [{ "type": "host", "value": "arena.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/arena", "permanent": false },
+    { "source": "/:path+", "has": [{ "type": "host", "value": "arena.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/arena/:path+", "permanent": false },
+    { "source": "/", "has": [{ "type": "host", "value": "bothsides.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/motions", "permanent": false },
+    { "source": "/:path+", "has": [{ "type": "host", "value": "bothsides.indifferentapp.com" }], "destination": "https://apps.indifferentapp.com/motions/:path+", "permanent": false }
   ],
   "proxy": {
     "entrypoint": "middleware.js",

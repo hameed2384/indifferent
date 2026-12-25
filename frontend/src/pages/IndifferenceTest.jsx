@@ -66,7 +66,7 @@ export function drawCard(canvas, result) {
   g.fillText(`${result.agreed} agreed  ·  ${result.disagreed} disagreed  ·  ${result.skipped} didn't care`, cx, 1140);
   g.fillStyle = "#fff";
   g.font = font(38, 700);
-  g.fillText("indifferentapp.com/how-indifferent-are-you", cx, 1260);
+  g.fillText("apps.indifferentapp.com/how-indifferent-are-you", cx, 1260);
 }
 
 function Result({ result, onAgain }) {
