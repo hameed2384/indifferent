@@ -38,7 +38,7 @@ COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "true").strip().lower() == "true
 CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",")
 # The production site's own domains are always allowed on a deployed backend,
 # so moving domains doesn't depend on remembering to edit the env var.
-PRODUCTION_ORIGINS = ["https://www.indifferentapp.com", "https://indifferentapp.com"]
+PRODUCTION_ORIGINS = ["https://apps.indifferentapp.com", "https://www.indifferentapp.com", "https://indifferentapp.com"]
 if os.environ.get("VERCEL"):
     CORS_ORIGINS = list(dict.fromkeys([o.strip() for o in CORS_ORIGINS if o.strip()] + PRODUCTION_ORIGINS))
 
@@ -112,7 +112,7 @@ INSTAGRAM_USER_ID = os.environ.get("INSTAGRAM_USER_ID", "").strip().strip("\"'")
 INSTAGRAM_GRAPH_VERSION = os.environ.get("INSTAGRAM_GRAPH_VERSION", "v24.0").strip()
 
 # Public site address, for links and images that outside services fetch.
-SITE_URL = os.environ.get("SITE_URL", "https://www.indifferentapp.com").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://apps.indifferentapp.com").rstrip("/")
 
 # Shared secret for scheduled jobs (Vercel Cron sends it as a Bearer token
 # once it's set on the backend project). Jobs refuse to run without it.

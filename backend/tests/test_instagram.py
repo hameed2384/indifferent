@@ -65,7 +65,7 @@ async def test_overview_lists_posts_and_account(client, admin_headers, fake):
     assert len(d["posts"]) == len(POSTS)
     first = d["posts"][0]
     assert first["status"] == "draft"
-    assert first["images"][0].startswith("https://www.indifferentapp.com/social/")
+    assert first["images"][0].startswith("https://apps.indifferentapp.com/social/")
     assert "#debate" in first["caption"]
 
 

@@ -9,4 +9,4 @@ Disallow: /room/
 Disallow: /private/
 Disallow: /auth/
 
-Sitemap: https://www.indifferentapp.com/sitemap.xml
+Sitemap: https://apps.indifferentapp.com/sitemap.xml
